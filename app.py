@@ -373,6 +373,7 @@ def get_orders():
             "total": order["total"],
             "status": order["status"],
             "payment_status": order["payment_status"],
+            "payment_method": order["payment_method"],
             "created_at": order["created_at"],
             "items": [dict(item) for item in items]
         })
@@ -422,6 +423,79 @@ def kitchen_update_status(order_id):
     })
 
     return jsonify({"success": True, "status": status})
+
+
+# =====================================
+# KASSIR: TO'LOVNI TASDIQLASH
+# =====================================
+
+@app.route(
+    "/api/cashier/orders/<int:order_id>/pay",
+    methods=["POST"]
+)
+@role_required("cashier")
+def cashier_pay_order(order_id):
+
+    data = request.get_json(silent=True) or {}
+    payment_method = data.get("payment_method")
+
+    if payment_method not in ("cash", "card"):
+        return jsonify({
+            "error": "To'lov turi noto'g'ri"
+        }), 400
+
+    conn = connect_db()
+
+    try:
+
+        order = conn.execute("""
+            SELECT id, payment_status
+            FROM orders
+            WHERE id=?
+        """, (order_id,)).fetchone()
+
+        if not order:
+            return jsonify({
+                "error": "Buyurtma topilmadi"
+            }), 404
+
+        if order["payment_status"] == "paid":
+            return jsonify({
+                "error": "Bu buyurtma avval to'langan"
+            }), 409
+
+        conn.execute("""
+            UPDATE orders
+            SET payment_status='paid',
+                payment_method=?
+            WHERE id=?
+        """, (payment_method, order_id))
+
+        conn.commit()
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("To'lovni saqlashda xatolik")
+
+        return jsonify({
+            "error": "To'lovni saqlashda xatolik"
+        }), 500
+
+    finally:
+        conn.close()
+
+    socketio.emit("order_updated", {
+        "order_id": order_id,
+        "payment_status": "paid",
+        "payment_method": payment_method
+    })
+
+    return jsonify({
+        "success": True,
+        "message": "To'lov tasdiqlandi",
+        "order_id": order_id,
+        "payment_method": payment_method
+    })
 
 
 # =====================================

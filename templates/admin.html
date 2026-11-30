@@ -7,6 +7,154 @@
     <title>KABOBCHI KAMOL — ADMIN</title>
 
     <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        /* SIDEBAR */
+        .sidebar {
+            overflow-y: auto !important;
+        }
+
+        .sidebar-menu {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 9px !important;
+            overflow: visible !important;
+        }
+
+        .sidebar-menu .side-btn,
+        .sidebar-menu .side-link {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            width: 100% !important;
+            min-height: 48px !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            flex-shrink: 0 !important;
+            cursor: pointer;
+        }
+
+        .sidebar-menu .side-btn span,
+        .sidebar-menu .side-link span {
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        /* QR TUGMASI */
+        .sidebar-menu .qr-menu-button {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            min-height: 48px !important;
+            background: #29210e !important;
+            color: #f5d76e !important;
+            border: 1px solid #d4af37 !important;
+            position: relative !important;
+            z-index: 10 !important;
+        }
+
+        .sidebar-menu .qr-menu-button span {
+            display: inline-block !important;
+            color: #f5d76e !important;
+        }
+
+        .sidebar-menu .qr-menu-button:hover,
+        .sidebar-menu .qr-menu-button.active {
+            background: linear-gradient(135deg, #b58b20, #f5d76e) !important;
+            color: #090909 !important;
+        }
+
+        .sidebar-menu .qr-menu-button:hover span,
+        .sidebar-menu .qr-menu-button.active span {
+            color: #090909 !important;
+        }
+
+        /* BO'LIMLAR */
+        .admin-section {
+            display: none !important;
+            width: 100%;
+        }
+
+        .admin-section.active {
+            display: block !important;
+        }
+
+        /* QR KODLAR */
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .qr-card {
+            background: white;
+            color: #111;
+            padding: 18px;
+            border-radius: 14px;
+            text-align: center;
+            border: 2px solid #d4af37;
+            break-inside: avoid;
+        }
+
+        .qr-card img {
+            width: 100%;
+            max-width: 160px;
+            display: block;
+            margin: 10px auto;
+        }
+
+        .qr-card h3 {
+            color: #111;
+            margin: 5px;
+        }
+
+        .qr-card p {
+            color: #111;
+            margin: 5px;
+            font-weight: bold;
+        }
+
+        .qr-error {
+            color: red !important;
+            display: none;
+        }
+
+        @media(max-width: 700px) {
+            .qr-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+
+            #admin-qr-codes,
+            #admin-qr-codes * {
+                visibility: visible !important;
+            }
+
+            #admin-qr-codes {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+            }
+
+            #admin-qr-codes .primary-btn {
+                display: none !important;
+            }
+
+            .qr-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
 </head>
 
 <body class="admin-body">
@@ -23,27 +171,39 @@
 
         <div class="sidebar-menu">
 
-            <button class="side-btn active"
+            <button type="button"
+                    class="side-btn active"
                     onclick="showAdminSection('dashboard', this)">
                 📊 <span>Bosh sahifa</span>
             </button>
 
-            <button class="side-btn"
+            <button type="button"
+                    class="side-btn"
                     onclick="showAdminSection('food-add', this)">
                 ➕ <span>Taom qo‘shish</span>
             </button>
 
-            <button class="side-btn"
+            <button type="button"
+                    class="side-btn"
                     onclick="showAdminSection('food-list', this)">
                 🍽️ <span>Menyu boshqaruvi</span>
             </button>
 
-            <button class="side-btn"
+            <button type="button"
+                    class="side-btn"
                     onclick="showAdminSection('orders', this)">
                 📦 <span>Buyurtmalar</span>
             </button>
 
-            <button class="side-btn"
+            <!-- QR KODLAR TUGMASI -->
+            <button type="button"
+                    class="side-btn qr-menu-button"
+                    onclick="showAdminSection('qr-codes', this)">
+                📱 <span>QR-kodlar</span>
+            </button>
+
+            <button type="button"
+                    class="side-btn"
                     onclick="showAdminSection('reports', this)">
                 📈 <span>Hisobotlar</span>
             </button>
@@ -58,6 +218,10 @@
 
             <a href="/" class="side-link">
                 🌐 <span>Mijozlar menyusi</span>
+            </a>
+
+            <a href="/logout" class="side-link">
+                🚪 <span>Chiqish</span>
             </a>
 
         </div>
@@ -80,7 +244,9 @@
                 <p>KABOBCHI KAMOL boshqaruv tizimi</p>
             </div>
 
-            <button class="refresh-btn" onclick="refreshAdmin()">
+            <button type="button"
+                    class="refresh-btn"
+                    onclick="refreshAdmin()">
                 🔄 Yangilash
             </button>
 
@@ -96,49 +262,31 @@
             <div class="stats-grid">
 
                 <div class="stat-card">
-
                     <div class="stat-icon">💰</div>
-
                     <p>Bugungi tushum</p>
-
                     <h2 id="todayIncome">0 so'm</h2>
-
                 </div>
 
-
                 <div class="stat-card">
-
                     <div class="stat-icon">📦</div>
-
                     <p>Bugungi buyurtmalar</p>
-
                     <h2 id="orderCount">0</h2>
-
                 </div>
 
-
                 <div class="stat-card">
-
                     <div class="stat-icon">🍽️</div>
-
                     <p>Mavjud taomlar</p>
-
                     <h2 id="foodCount">0</h2>
-
                 </div>
 
             </div>
 
-
             <div class="welcome-card">
-
                 <h2>🔥 KABOBCHI KAMOL</h2>
-
                 <p>
                     Boshqaruv paneliga xush kelibsiz!
                     Chap menyu orqali kerakli bo‘limni tanlang.
                 </p>
-
             </div>
 
         </section>
@@ -154,50 +302,35 @@
 
                 <label for="foodName">Taom nomi</label>
 
-                <input
-                    id="foodName"
-                    type="text"
-                    placeholder="Masalan: Mol go‘shtli kabob"
-                >
-
+                <input id="foodName"
+                       type="text"
+                       placeholder="Masalan: Mol go‘shtli kabob">
 
                 <label for="foodPrice">Taom narxi</label>
 
-                <input
-                    id="foodPrice"
-                    type="number"
-                    min="1"
-                    placeholder="Masalan: 45000"
-                >
-
+                <input id="foodPrice"
+                       type="number"
+                       min="1"
+                       placeholder="Masalan: 45000">
 
                 <label for="foodCategory">Kategoriya</label>
 
-                <input
-                    id="foodCategory"
-                    type="text"
-                    placeholder="Masalan: Kaboblar"
-                >
-
+                <input id="foodCategory"
+                       type="text"
+                       placeholder="Masalan: Kaboblar">
 
                 <label for="foodImage">Taom rasmi</label>
 
-                <input
-                    id="foodImage"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                >
-
+                <input id="foodImage"
+                       type="file"
+                       accept="image/png,image/jpeg,image/webp">
 
                 <div id="imagePreview"></div>
 
-
-                <button
-                    class="primary-btn"
-                    onclick="addFood()">
-
+                <button type="button"
+                        class="primary-btn"
+                        onclick="addFood()">
                     ➕ TAOMNI SAQLASH
-
                 </button>
 
             </div>
@@ -239,6 +372,34 @@
         </section>
 
 
+        <!-- QR KODLAR -->
+        <section id="admin-qr-codes"
+                 class="admin-section">
+
+            <div class="section-card">
+
+                <h2>📱 25 ta stol uchun QR-kodlar</h2>
+
+                <p>
+                    Har bir stolning QR-kodini chop etib,
+                    tegishli stolga joylashtiring.
+                </p>
+
+                <button type="button"
+                        class="primary-btn"
+                        onclick="window.print()">
+                    🖨️ QR-KODLARNI CHOP ETISH
+                </button>
+
+                <div id="qrCodeList" class="qr-grid">
+                    QR-kodlar tayyorlanmoqda...
+                </div>
+
+            </div>
+
+        </section>
+
+
         <!-- HISOBOTLAR -->
         <section id="admin-reports"
                  class="admin-section">
@@ -247,27 +408,21 @@
 
                 <h2>📈 Savdo hisobotlari</h2>
 
-                <label for="reportPeriod">Hisobot davri</label>
+                <label for="reportPeriod">
+                    Hisobot davri
+                </label>
 
                 <select id="reportPeriod">
-
                     <option value="day">Bugungi hisobot</option>
-
                     <option value="week">Haftalik hisobot</option>
-
                     <option value="month">Oylik hisobot</option>
-
                 </select>
 
-
-                <button
-                    class="primary-btn"
-                    onclick="loadAdminReport()">
-
+                <button type="button"
+                        class="primary-btn"
+                        onclick="loadAdminReport()">
                     📊 HISOBOTNI KO‘RISH
-
                 </button>
-
 
                 <div id="reportResult">
                     Hisobotni tanlang.
@@ -284,50 +439,73 @@
 
 <script src="/static/script.js"></script>
 
-
 <script>
 
-// BO'LIMLARNI ALMASHTIRISH
+/* BO'LIMLARNI ALMASHTIRISH */
 
 function showAdminSection(section, button) {
 
-    const sections = document.querySelectorAll(".admin-section");
+    const selectedSection =
+        document.getElementById("admin-" + section);
 
-    sections.forEach(item => {
-        item.classList.remove("active");
-    });
-
-    const buttons = document.querySelectorAll(".side-btn");
-
-    buttons.forEach(item => {
-        item.classList.remove("active");
-    });
-
-    const selectedSection = document.getElementById("admin-" + section);
-
-    if (selectedSection) {
-        selectedSection.classList.add("active");
+    if (!selectedSection) {
+        console.error("Bo'lim topilmadi:", section);
+        return;
     }
+
+    document.querySelectorAll(".admin-section").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    document.querySelectorAll(".side-btn").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    selectedSection.classList.add("active");
 
     if (button) {
         button.classList.add("active");
     }
 
     const titles = {
-        "dashboard": "Bosh sahifa",
+        dashboard: "Bosh sahifa",
         "food-add": "Taom qo‘shish",
         "food-list": "Menyu boshqaruvi",
-        "orders": "Buyurtmalar",
-        "reports": "Hisobotlar"
+        orders: "Buyurtmalar",
+        "qr-codes": "QR-kodlar",
+        reports: "Hisobotlar"
     };
 
     document.getElementById("pageTitle").textContent =
         titles[section] || "Admin panel";
 
+    if (section === "qr-codes") {
+        renderQRCodes();
+    }
+
+    if (section === "orders" &&
+        typeof loadAdminOrders === "function") {
+        loadAdminOrders();
+    }
+
+    if (section === "food-list" &&
+        typeof loadAdminFoods === "function") {
+        loadAdminFoods();
+    }
+
+    if (section === "dashboard" &&
+        typeof loadAdminStats === "function") {
+        loadAdminStats();
+    }
+
+    if (section === "reports" &&
+        typeof loadAdminReport === "function") {
+        loadAdminReport();
+    }
 }
 
 
-// YANGILASH
+/* YANGILASH */
 
 function refreshAdmin() {
 
@@ -343,18 +521,70 @@ function refreshAdmin() {
         loadAdminOrders();
     }
 
+    const qrSection =
+        document.getElementById("admin-qr-codes");
+
+    if (qrSection &&
+        qrSection.classList.contains("active")) {
+        renderQRCodes();
+    }
 }
 
 
-// RASMNI OLDINDAN KO'RISH
+/* QR KODLARNI CHIQARISH */
 
-const imageInput = document.getElementById("foodImage");
+function renderQRCodes() {
+
+    const box = document.getElementById("qrCodeList");
+
+    if (!box) {
+        console.error("qrCodeList elementi topilmadi!");
+        return;
+    }
+
+    let html = "";
+
+    for (let i = 1; i <= 25; i++) {
+
+        html += `
+            <div class="qr-card">
+
+                <h3>${i}-STOL</h3>
+
+                <img
+                    src="/static/qr_codes/stol_${i}.png"
+                    alt="${i}-stol QR kodi"
+                    onerror="
+                        this.style.display='none';
+                        this.nextElementSibling.style.display='block';
+                    "
+                >
+
+                <p class="qr-error">
+                    QR-kod rasmi topilmadi!
+                </p>
+
+                <p>KABOBCHI KAMOL</p>
+
+            </div>
+        `;
+    }
+
+    box.innerHTML = html;
+}
+
+
+/* TAOM RASMINI KO'RISH */
+
+const imageInput =
+    document.getElementById("foodImage");
 
 if (imageInput) {
 
     imageInput.addEventListener("change", function() {
 
-        const preview = document.getElementById("imagePreview");
+        const preview =
+            document.getElementById("imagePreview");
 
         preview.innerHTML = "";
 
@@ -363,19 +593,14 @@ if (imageInput) {
         if (!file) return;
 
         if (!file.type.startsWith("image/")) {
-
             alert("Iltimos, rasm faylini tanlang!");
-
             this.value = "";
-
             return;
-
         }
 
         const image = document.createElement("img");
 
         image.src = URL.createObjectURL(file);
-
         image.style.maxWidth = "220px";
         image.style.maxHeight = "180px";
         image.style.marginTop = "15px";
@@ -388,7 +613,16 @@ if (imageInput) {
 
 }
 
+
+/* SAHIFA OCHILGANDA */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    renderQRCodes();
+
+});
+
 </script>
 
 </body>
-</html>
+</html>s

@@ -1,11 +1,149 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>KABOBCHI KAMOL — KASSIR</title>
+
     <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            background: #090909;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .cashier-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+
+        .cashier-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .cashier-header h2 {
+            color: #d4af37;
+        }
+
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+        }
+
+        .order-card {
+            background: #171717;
+            border: 1px solid #444;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .order-card h3 {
+            color: #f5d76e;
+            margin-bottom: 12px;
+        }
+
+        .order-items {
+            border-top: 1px solid #444;
+            border-bottom: 1px solid #444;
+            padding: 12px 0;
+            margin: 12px 0;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 8px 0;
+        }
+
+        .order-total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #f5d76e;
+            margin: 15px 0;
+        }
+
+        .payment-select {
+            width: 100%;
+            padding: 12px;
+            background: #252525;
+            color: white;
+            border: 1px solid #d4af37;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .pay-button,
+        .receipt-button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .pay-button {
+            background: #d4af37;
+            color: black;
+        }
+
+        .receipt-button {
+            background: #333;
+            color: white;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 50px 15px;
+            background: #171717;
+            border-radius: 12px;
+            color: #bbb;
+        }
+
+        .logout-button {
+            background: #292929;
+            color: white;
+            border: 1px solid #d4af37;
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #receipt-area,
+            #receipt-area * {
+                visibility: visible;
+            }
+
+            #receipt-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                color: black;
+                background: white;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
 <header>
@@ -13,13 +151,259 @@
     <p>To‘lovlarni boshqarish</p>
 </header>
 
-<main>
-    <div id="payments">
-        To‘lov kutilayotgan buyurtmalar yo‘q.
+<main class="cashier-container">
+
+    <div class="cashier-header">
+        <h2>To‘lov kutilayotgan buyurtmalar</h2>
+        <a href="/logout" class="logout-button">Chiqish</a>
     </div>
+
+    <div id="payments" class="orders-grid">
+        <div class="empty-message">Buyurtmalar yuklanmoqda...</div>
+    </div>
+
+    <h2 style="color:#d4af37; margin:35px 0 20px;">
+        To‘langan buyurtmalar
+    </h2>
+
+    <div id="paid-orders" class="orders-grid"></div>
+
 </main>
 
-<script src="/static/script.js"></script>
+<div id="receipt-area" style="display:none;"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+const payments = document.getElementById("payments");
+const paidOrders = document.getElementById("paid-orders");
+
+function money(value) {
+    return Number(value).toLocaleString("uz-UZ") + " so‘m";
+}
+
+function createOrderCard(order, paid = false) {
+
+    const card = document.createElement("div");
+    card.className = "order-card";
+
+    const title = document.createElement("h3");
+    title.textContent = "Buyurtma #" + order.id;
+    card.appendChild(title);
+
+    const table = document.createElement("p");
+    table.textContent = "🪑 Stol: " + order.table_number;
+    card.appendChild(table);
+
+    const status = document.createElement("p");
+    status.textContent = "Holati: " + order.status;
+    card.appendChild(status);
+
+    const itemsBox = document.createElement("div");
+    itemsBox.className = "order-items";
+
+    (order.items || []).forEach(item => {
+        const row = document.createElement("div");
+        row.className = "order-item";
+
+        const name = document.createElement("span");
+        name.textContent = item.food_name + " × " + item.quantity;
+
+        const price = document.createElement("span");
+        price.textContent = money(item.price * item.quantity);
+
+        row.append(name, price);
+        itemsBox.appendChild(row);
+    });
+
+    card.appendChild(itemsBox);
+
+    const total = document.createElement("div");
+    total.className = "order-total";
+    total.textContent = "Jami: " + money(order.total);
+    card.appendChild(total);
+
+    if (!paid) {
+
+        const select = document.createElement("select");
+        select.className = "payment-select";
+
+        const cash = document.createElement("option");
+        cash.value = "cash";
+        cash.textContent = "Naqd pul";
+
+        const cardOption = document.createElement("option");
+        cardOption.value = "card";
+        cardOption.textContent = "Plastik karta";
+
+        select.append(cash, cardOption);
+        card.appendChild(select);
+
+        const button = document.createElement("button");
+        button.className = "pay-button";
+        button.textContent = "To‘lovni tasdiqlash";
+
+        button.addEventListener("click", () => {
+            confirmPayment(order.id, select.value, button);
+        });
+
+        card.appendChild(button);
+
+    } else {
+
+        const paidText = document.createElement("p");
+        paidText.textContent = "✅ To‘lov amalga oshirilgan";
+        paidText.style.color = "#65d68a";
+        card.appendChild(paidText);
+
+        const receipt = document.createElement("button");
+        receipt.className = "receipt-button";
+        receipt.textContent = "🖨 Chek chiqarish";
+
+        receipt.addEventListener("click", () => {
+            printReceipt(order);
+        });
+
+        card.appendChild(receipt);
+    }
+
+    return card;
+}
+
+async function loadOrders() {
+
+    try {
+
+        const response = await fetch("/api/orders");
+
+        if (!response.ok) {
+            throw new Error("Buyurtmalarni olishda xatolik");
+        }
+
+        const orders = await response.json();
+
+        payments.replaceChildren();
+        paidOrders.replaceChildren();
+
+        const unpaid = orders.filter(order => order.payment_status !== "paid");
+        const paid = orders.filter(order => order.payment_status === "paid");
+
+        if (unpaid.length === 0) {
+            const message = document.createElement("div");
+            message.className = "empty-message";
+            message.textContent = "To‘lov kutilayotgan buyurtmalar yo‘q.";
+            payments.appendChild(message);
+        } else {
+            unpaid.forEach(order => {
+                payments.appendChild(createOrderCard(order));
+            });
+        }
+
+        if (paid.length === 0) {
+            const message = document.createElement("div");
+            message.className = "empty-message";
+            message.textContent = "Hozircha to‘langan buyurtmalar yo‘q.";
+            paidOrders.appendChild(message);
+        } else {
+            paid.forEach(order => {
+                paidOrders.appendChild(createOrderCard(order, true));
+            });
+        }
+
+    } catch (error) {
+        payments.textContent = "Buyurtmalarni yuklashda xatolik. Sahifani yangilang.";
+        console.error(error);
+    }
+}
+
+async function confirmPayment(orderId, method, button) {
+
+    if (!confirm("To‘lovni tasdiqlaysizmi?")) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Tekshirilmoqda...";
+
+    try {
+
+        const response = await fetch(
+            "/api/cashier/orders/" + orderId + "/pay",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    payment_method: method
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "To‘lov amalga oshmadi");
+        }
+
+        alert("To‘lov muvaffaqiyatli tasdiqlandi!");
+        loadOrders();
+
+    } catch (error) {
+
+        alert(error.message);
+        button.disabled = false;
+        button.textContent = "To‘lovni tasdiqlash";
+    }
+}
+
+function printReceipt(order) {
+
+    const area = document.getElementById("receipt-area");
+
+    let html = `
+        <div style="font-family:monospace; padding:15px; max-width:300px;">
+            <h2 style="text-align:center;">KABOBCHI KAMOL</h2>
+            <p style="text-align:center;">TO‘LOV CHEKI</p>
+            <hr>
+            <p>Buyurtma: #${order.id}</p>
+            <p>Stol: ${order.table_number}</p>
+            <p>Sana: ${order.created_at}</p>
+            <hr>
+    `;
+
+    (order.items || []).forEach(item => {
+        html += `
+            <p>${item.food_name} × ${item.quantity}</p>
+            <p>${money(item.price * item.quantity)}</p>
+        `;
+    });
+
+    html += `
+            <hr>
+            <h3>JAMI: ${money(order.total)}</h3>
+            <p style="text-align:center;">Xaridingiz uchun rahmat!</p>
+        </div>
+    `;
+
+    area.innerHTML = html;
+    area.style.display = "block";
+
+    window.print();
+
+    area.style.display = "none";
+}
+
+const socket = io();
+
+socket.on("new_order", loadOrders);
+socket.on("order_updated", loadOrders);
+
+loadOrders();
+
+setInterval(loadOrders, 10000);
+</script>
 
 </body>
 </html>
+```

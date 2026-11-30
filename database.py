@@ -35,54 +35,80 @@ def create_tables():
     conn = connect_db()
     cursor = conn.cursor()
 
-    # TAOMLAR
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS foods (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            price INTEGER NOT NULL,
-            category TEXT,
-            image TEXT,
-            available INTEGER DEFAULT 1
-        )
-    """)
+    try:
 
-    # BUYURTMALAR
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS orders (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            table_number INTEGER,
-            total INTEGER DEFAULT 0,
-            status TEXT DEFAULT 'new',
-            payment_status TEXT DEFAULT 'unpaid',
-            created_at TEXT
-        )
-    """)
+        # TAOMLAR
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS foods (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                price INTEGER NOT NULL,
+                category TEXT,
+                image TEXT,
+                available INTEGER DEFAULT 1
+            )
+        """)
 
-    # BUYURTMA TARKIBI
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS order_items (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            order_id INTEGER,
-            food_id INTEGER,
-            food_name TEXT,
-            quantity INTEGER,
-            price INTEGER
-        )
-    """)
+        # BUYURTMALAR
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS orders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                table_number INTEGER,
+                total INTEGER DEFAULT 0,
+                status TEXT DEFAULT 'new',
+                payment_status TEXT DEFAULT 'unpaid',
+                created_at TEXT
+            )
+        """)
 
-    # FOYDALANUVCHILAR
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL,
-            role TEXT NOT NULL
-        )
-    """)
+        # BUYURTMA TARKIBI
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS order_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_id INTEGER,
+                food_id INTEGER,
+                food_name TEXT,
+                quantity INTEGER,
+                price INTEGER
+            )
+        """)
 
-    conn.commit()
-    conn.close()
+        # FOYDALANUVCHILAR
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password TEXT NOT NULL,
+                role TEXT NOT NULL
+            )
+        """)
+
+        # =====================================
+        # BUYURTMALARGA TO'LOV TURINI QO'SHISH
+        # =====================================
+
+        columns = [
+            row["name"]
+            for row in cursor.execute(
+                "PRAGMA table_info(orders)"
+            ).fetchall()
+        ]
+
+        if "payment_method" not in columns:
+
+            cursor.execute("""
+                ALTER TABLE orders
+                ADD COLUMN payment_method TEXT DEFAULT ''
+            """)
+
+        conn.commit()
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        conn.close()
 
 
 # =====================================

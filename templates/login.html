@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KABOBCHI KAMOL — Kirish</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #090909;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            background: #171717;
+            border: 1px solid #8b7025;
+            border-radius: 18px;
+            padding: 35px 25px;
+            box-shadow: 0 0 30px #d4af3720;
+        }
+
+        h1 {
+            color: #d4af37;
+            text-align: center;
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 8px;
+            color: #d4af37;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            background: #090909;
+            border: 1px solid #55451e;
+            border-radius: 9px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            background: linear-gradient(135deg, #d4af37, #f5d76e);
+            border: none;
+            border-radius: 9px;
+            color: black;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #error {
+            color: #ff6868;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h1>♛ KABOBCHI KAMOL</h1>
+    <p class="subtitle">Xodimlar tizimiga kirish</p>
+
+    <form method="POST" action="/login">
+
+        <label>Lavozim</label>
+        <select name="role" required>
+            <option value="admin">Administrator</option>
+            <option value="kitchen">Oshpaz</option>
+            <option value="cashier">Kassir</option>
+        </select>
+
+        <label>Login</label>
+        <input type="text" name="username"
+               placeholder="Loginingiz" required>
+
+        <label>Parol</label>
+        <input type="password" name="password"
+               placeholder="Parolingiz" required>
+
+        <button type="submit">TIZIMGA KIRISH</button>
+
+    </form>
+
+    {% if error %}
+        <p id="error">{{ error }}</p>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

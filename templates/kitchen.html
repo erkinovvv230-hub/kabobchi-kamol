@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>KABOBCHI KAMOL — OSHXONA</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #090909;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #111;
+            padding: 22px;
+            border-bottom: 2px solid #d4af37;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            color: #f5d76e;
+            font-size: 27px;
+        }
+
+        header p {
+            color: #bbb;
+            margin-top: 7px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 17px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .sound-btn,
+        .refresh-btn {
+            background: #d4af37;
+            color: #090909;
+        }
+
+        main {
+            padding: 25px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: #191919;
+            border: 1px solid #40351b;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .summary-card p {
+            color: #bbb;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h2 {
+            color: #f5d76e;
+            font-size: 27px;
+        }
+
+        .section-title {
+            color: #f5d76e;
+            margin: 25px 0 15px;
+        }
+
+        #orders {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 18px;
+        }
+
+        .order-card {
+            background: #191919;
+            border: 1px solid #d4af37;
+            border-radius: 13px;
+            padding: 20px;
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid #40351b;
+            padding-bottom: 13px;
+            margin-bottom: 15px;
+        }
+
+        .order-top h2 {
+            color: #f5d76e;
+        }
+
+        .status {
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .new {
+            background: #553c0b;
+            color: #ffe08a;
+        }
+
+        .preparing {
+            background: #173d65;
+            color: #8bc5ff;
+        }
+
+        .ready {
+            background: #164b2a;
+            color: #8cffaa;
+        }
+
+        .order-info {
+            color: #bbb;
+            margin-bottom: 12px;
+            line-height: 1.7;
+        }
+
+        .order-items {
+            margin: 15px 0;
+            border-top: 1px solid #40351b;
+            border-bottom: 1px solid #40351b;
+            padding: 12px 0;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 0;
+            color: white;
+        }
+
+        .order-total {
+            color: #f5d76e;
+            font-size: 19px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin-top: 9px;
+            background: linear-gradient(135deg, #b58b20, #f5d76e);
+            color: #090909;
+        }
+
+        .ready-btn {
+            background: #176b35;
+            color: white;
+        }
+
+        .empty {
+            background: #191919;
+            border: 1px solid #40351b;
+            border-radius: 12px;
+            padding: 30px;
+            color: #bbb;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        @media(max-width: 650px) {
+            main {
+                padding: 13px;
+            }
+
+            header {
+                padding: 16px;
+            }
+
+            header h1 {
+                font-size: 21px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>👨‍🍳 OSHXONA PANELI</h1>
+        <p>KABOBCHI KAMOL — Buyurtmalar boshqaruvi</p>
+    </div>
+
+    <div class="header-right">
+        <button class="sound-btn" onclick="enableSound()">
+            🔔 Ovozni yoqish
+        </button>
+
+        <button class="refresh-btn" onclick="loadKitchenOrders()">
+            🔄 Yangilash
+        </button>
+    </div>
+</header>
+
+<main>
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <p>🆕 Yangi buyurtmalar</p>
+            <h2 id="newCount">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>👨‍🍳 Tayyorlanmoqda</p>
+            <h2 id="preparingCount">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>✅ Tayyor buyurtmalar</p>
+            <h2 id="readyCount">0</h2>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">📦 Oshxona buyurtmalari</h2>
+
+    <div id="orders">
+        <div class="empty">Buyurtmalar yuklanmoqda...</div>
+    </div>
+
+</main>
+
+<script>
+
+let previousOrderIds = new Set();
+let soundEnabled = false;
+let firstLoad = true;
+
+function enableSound() {
+    soundEnabled = true;
+    alert("Ovozli bildirishnoma yoqildi!");
+}
+
+function playSound() {
+    if (!soundEnabled) return;
+
+    try {
+        const audio = new AudioContext();
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+
+        oscillator.frequency.value = 850;
+        gain.gain.value = 0.15;
+
+        oscillator.start();
+
+        setTimeout(() => {
+            oscillator.stop();
+            audio.close();
+        }, 400);
+
+    } catch (error) {
+        console.log("Ovoz ishlamadi:", error);
+    }
+}
+
+function money(value) {
+    return Number(value || 0).toLocaleString("uz-UZ") + " so'm";
+}
+
+function statusName(status) {
+    if (status === "new") return "YANGI";
+    if (status === "preparing") return "TAYYORLANMOQDA";
+    if (status === "ready") return "TAYYOR";
+
+    return status;
+}
+
+async function loadKitchenOrders() {
+
+    try {
+
+        const response = await fetch("/api/orders");
+
+        if (!response.ok) {
+            throw new Error("Buyurtmalarni olishda xatolik");
+        }
+
+        const orders = await response.json();
+
+        const newOrders = orders.filter(o => o.status === "new");
+        const preparingOrders = orders.filter(o => o.status === "preparing");
+        const readyOrders = orders.filter(o => o.status === "ready");
+
+        document.getElementById("newCount").textContent = newOrders.length;
+        document.getElementById("preparingCount").textContent = preparingOrders.length;
+        document.getElementById("readyCount").textContent = readyOrders.length;
+
+        const activeOrders = orders.filter(o =>
+            ["new", "preparing"].includes(o.status)
+        );
+
+        if (!firstLoad) {
+            activeOrders.forEach(order => {
+                if (!previousOrderIds.has(order.id) && order.status === "new") {
+                    playSound();
+                }
+            });
+        }
+
+        previousOrderIds = new Set(orders.map(o => o.id));
+        firstLoad = false;
+
+        const container = document.getElementById("orders");
+
+        if (activeOrders.length === 0) {
+            container.innerHTML = `
+                <div class="empty">
+                    🎉 Hozircha yangi buyurtmalar yo'q.
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = activeOrders.map(order => {
+
+            const items = (order.items || []).map(item => `
+                <div class="order-item">
+                    <span>${item.food_name}</span>
+                    <strong>× ${item.quantity}</strong>
+                </div>
+            `).join("");
+
+            let action = "";
+
+            if (order.status === "new") {
+                action = `
+                    <button class="action-btn"
+                        onclick="changeStatus(${order.id}, 'preparing')">
+                        👨‍🍳 TAYYORLASHNI BOSHLASH
+                    </button>
+                `;
+            } else if (order.status === "preparing") {
+                action = `
+                    <button class="action-btn ready-btn"
+                        onclick="changeStatus(${order.id}, 'ready')">
+                        ✅ BUYURTMA TAYYOR
+                    </button>
+                `;
+            }
+
+            return `
+                <div class="order-card">
+
+                    <div class="order-top">
+                        <h2>№ ${order.id}</h2>
+
+                        <span class="status ${order.status}">
+                            ${statusName(order.status)}
+                        </span>
+                    </div>
+
+                    <div class="order-info">
+                        🪑 Stol: ${order.table_number}<br>
+                        🕒 ${order.created_at}
+                    </div>
+
+                    <div class="order-items">
+                        ${items}
+                    </div>
+
+                    <div class="order-total">
+                        ${money(order.total)}
+                    </div>
+
+                    ${action}
+
+                </div>
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        document.getElementById("orders").innerHTML = `
+            <div class="empty">
+                Buyurtmalarni yuklashda xatolik.
+                Server ishlayotganini tekshiring.
+            </div>
+        `;
+
+        console.error(error);
+    }
+}
+
+async function changeStatus(orderId, status) {
+
+    try {
+
+        const response = await fetch(
+            `/api/kitchen/orders/${orderId}/status`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({status: status})
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Holatni o'zgartirib bo'lmadi");
+        }
+
+        await loadKitchenOrders();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+}
+
+loadKitchenOrders();
+
+setInterval(loadKitchenOrders, 3000);
+
+</script>
+
+</body>
+</html>

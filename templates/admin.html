@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>KABOBCHI KAMOL — ADMIN</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <!-- CHAP MENYU -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <h2>🔥 KAMOL</h2>
+            <p>ADMIN PANEL</p>
+        </div>
+
+        <div class="sidebar-menu">
+
+            <button class="side-btn active"
+                    onclick="showAdminSection('dashboard', this)">
+                📊 <span>Bosh sahifa</span>
+            </button>
+
+            <button class="side-btn"
+                    onclick="showAdminSection('food-add', this)">
+                ➕ <span>Taom qo‘shish</span>
+            </button>
+
+            <button class="side-btn"
+                    onclick="showAdminSection('food-list', this)">
+                🍽️ <span>Menyu boshqaruvi</span>
+            </button>
+
+            <button class="side-btn"
+                    onclick="showAdminSection('orders', this)">
+                📦 <span>Buyurtmalar</span>
+            </button>
+
+            <button class="side-btn"
+                    onclick="showAdminSection('reports', this)">
+                📈 <span>Hisobotlar</span>
+            </button>
+
+            <a href="/kitchen" class="side-link">
+                👨‍🍳 <span>Oshxona</span>
+            </a>
+
+            <a href="/cashier" class="side-link">
+                💵 <span>Kassir</span>
+            </a>
+
+            <a href="/" class="side-link">
+                🌐 <span>Mijozlar menyusi</span>
+            </a>
+
+        </div>
+
+        <div class="sidebar-bottom">
+            <p>KABOBCHI KAMOL</p>
+            <small>Boshqaruv tizimi</small>
+        </div>
+
+    </aside>
+
+
+    <!-- ASOSIY PANEL -->
+    <main class="admin-content">
+
+        <div class="admin-topbar">
+
+            <div>
+                <h1 id="pageTitle">Bosh sahifa</h1>
+                <p>KABOBCHI KAMOL boshqaruv tizimi</p>
+            </div>
+
+            <button class="refresh-btn" onclick="refreshAdmin()">
+                🔄 Yangilash
+            </button>
+
+        </div>
+
+
+        <!-- BOSH SAHIFA -->
+        <section id="admin-dashboard"
+                 class="admin-section active">
+
+            <h2>📊 Umumiy statistika</h2>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">💰</div>
+
+                    <p>Bugungi tushum</p>
+
+                    <h2 id="todayIncome">0 so'm</h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">📦</div>
+
+                    <p>Bugungi buyurtmalar</p>
+
+                    <h2 id="orderCount">0</h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">🍽️</div>
+
+                    <p>Mavjud taomlar</p>
+
+                    <h2 id="foodCount">0</h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="welcome-card">
+
+                <h2>🔥 KABOBCHI KAMOL</h2>
+
+                <p>
+                    Boshqaruv paneliga xush kelibsiz!
+                    Chap menyu orqali kerakli bo‘limni tanlang.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- TAOM QO'SHISH -->
+        <section id="admin-food-add"
+                 class="admin-section">
+
+            <div class="section-card">
+
+                <h2>➕ Yangi taom qo‘shish</h2>
+
+                <label for="foodName">Taom nomi</label>
+
+                <input
+                    id="foodName"
+                    type="text"
+                    placeholder="Masalan: Mol go‘shtli kabob"
+                >
+
+
+                <label for="foodPrice">Taom narxi</label>
+
+                <input
+                    id="foodPrice"
+                    type="number"
+                    min="1"
+                    placeholder="Masalan: 45000"
+                >
+
+
+                <label for="foodCategory">Kategoriya</label>
+
+                <input
+                    id="foodCategory"
+                    type="text"
+                    placeholder="Masalan: Kaboblar"
+                >
+
+
+                <label for="foodImage">Taom rasmi</label>
+
+                <input
+                    id="foodImage"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                >
+
+
+                <div id="imagePreview"></div>
+
+
+                <button
+                    class="primary-btn"
+                    onclick="addFood()">
+
+                    ➕ TAOMNI SAQLASH
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- MENYU BOSHQARUVI -->
+        <section id="admin-food-list"
+                 class="admin-section">
+
+            <div class="section-card">
+
+                <h2>🍽️ Mavjud taomlar</h2>
+
+                <div id="adminFoods">
+                    Taomlar yuklanmoqda...
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- BUYURTMALAR -->
+        <section id="admin-orders"
+                 class="admin-section">
+
+            <div class="section-card">
+
+                <h2>📦 Buyurtmalar tarixi</h2>
+
+                <div id="adminOrders">
+                    Buyurtmalar yuklanmoqda...
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISOBOTLAR -->
+        <section id="admin-reports"
+                 class="admin-section">
+
+            <div class="section-card">
+
+                <h2>📈 Savdo hisobotlari</h2>
+
+                <label for="reportPeriod">Hisobot davri</label>
+
+                <select id="reportPeriod">
+
+                    <option value="day">Bugungi hisobot</option>
+
+                    <option value="week">Haftalik hisobot</option>
+
+                    <option value="month">Oylik hisobot</option>
+
+                </select>
+
+
+                <button
+                    class="primary-btn"
+                    onclick="loadAdminReport()">
+
+                    📊 HISOBOTNI KO‘RISH
+
+                </button>
+
+
+                <div id="reportResult">
+                    Hisobotni tanlang.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script src="/static/script.js"></script>
+
+
+<script>
+
+// BO'LIMLARNI ALMASHTIRISH
+
+function showAdminSection(section, button) {
+
+    const sections = document.querySelectorAll(".admin-section");
+
+    sections.forEach(item => {
+        item.classList.remove("active");
+    });
+
+    const buttons = document.querySelectorAll(".side-btn");
+
+    buttons.forEach(item => {
+        item.classList.remove("active");
+    });
+
+    const selectedSection = document.getElementById("admin-" + section);
+
+    if (selectedSection) {
+        selectedSection.classList.add("active");
+    }
+
+    if (button) {
+        button.classList.add("active");
+    }
+
+    const titles = {
+        "dashboard": "Bosh sahifa",
+        "food-add": "Taom qo‘shish",
+        "food-list": "Menyu boshqaruvi",
+        "orders": "Buyurtmalar",
+        "reports": "Hisobotlar"
+    };
+
+    document.getElementById("pageTitle").textContent =
+        titles[section] || "Admin panel";
+
+}
+
+
+// YANGILASH
+
+function refreshAdmin() {
+
+    if (typeof loadAdminStats === "function") {
+        loadAdminStats();
+    }
+
+    if (typeof loadAdminFoods === "function") {
+        loadAdminFoods();
+    }
+
+    if (typeof loadAdminOrders === "function") {
+        loadAdminOrders();
+    }
+
+}
+
+
+// RASMNI OLDINDAN KO'RISH
+
+const imageInput = document.getElementById("foodImage");
+
+if (imageInput) {
+
+    imageInput.addEventListener("change", function() {
+
+        const preview = document.getElementById("imagePreview");
+
+        preview.innerHTML = "";
+
+        const file = this.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+
+            alert("Iltimos, rasm faylini tanlang!");
+
+            this.value = "";
+
+            return;
+
+        }
+
+        const image = document.createElement("img");
+
+        image.src = URL.createObjectURL(file);
+
+        image.style.maxWidth = "220px";
+        image.style.maxHeight = "180px";
+        image.style.marginTop = "15px";
+        image.style.borderRadius = "12px";
+        image.style.objectFit = "cover";
+
+        preview.appendChild(image);
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

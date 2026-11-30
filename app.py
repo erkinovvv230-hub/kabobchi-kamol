@@ -29,7 +29,6 @@ app.config["SECRET_KEY"] = os.environ.get(
 )
 
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
-
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
@@ -38,21 +37,13 @@ app.config["SESSION_COOKIE_SECURE"] = (
 )
 
 UPLOAD_FOLDER = os.path.join(
-    app.root_path,
-    "static",
-    "uploads"
+    app.root_path, "static", "uploads"
 )
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
-ALLOWED_EXTENSIONS = {
-    "png",
-    "jpg",
-    "jpeg",
-    "webp"
-}
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 
 # =====================================
@@ -79,8 +70,7 @@ create_tables()
 def allowed_file(filename):
     return (
         "." in filename
-        and filename.rsplit(".", 1)[1].lower()
-        in ALLOWED_EXTENSIONS
+        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
     )
 
 
@@ -94,18 +84,14 @@ def role_required(*roles):
             if not session.get("user_id"):
 
                 if request.path.startswith("/api/"):
-                    return jsonify({
-                        "error": "Tizimga kiring"
-                    }), 401
+                    return jsonify({"error": "Tizimga kiring"}), 401
 
                 return redirect(url_for("login"))
 
             if session.get("role") not in roles:
 
                 if request.path.startswith("/api/"):
-                    return jsonify({
-                        "error": "Ruxsat yo'q"
-                    }), 403
+                    return jsonify({"error": "Ruxsat yo'q"}), 403
 
                 return "Bu sahifaga kirish uchun ruxsatingiz yo'q.", 403
 
@@ -167,17 +153,9 @@ def login():
 
         return render_template("login.html")
 
-    username = request.form.get(
-        "username", ""
-    ).strip()
-
-    password = request.form.get(
-        "password", ""
-    )
-
-    selected_role = request.form.get(
-        "role", ""
-    )
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "")
+    selected_role = request.form.get("role", "")
 
     conn = connect_db()
 
@@ -190,31 +168,24 @@ def login():
     conn.close()
 
     if not user:
-
         return render_template(
             "login.html",
             error="Login yoki parol noto'g'ri!"
         )
 
     if user["role"] != selected_role:
-
         return render_template(
             "login.html",
             error="Tanlangan lavozim noto'g'ri!"
         )
 
-    if not check_password_hash(
-        user["password"],
-        password
-    ):
-
+    if not check_password_hash(user["password"], password):
         return render_template(
             "login.html",
             error="Login yoki parol noto'g'ri!"
         )
 
     session.clear()
-
     session["user_id"] = user["id"]
     session["username"] = user["username"]
     session["role"] = user["role"]
@@ -229,7 +200,6 @@ def login():
         return redirect("/cashier")
 
     session.clear()
-
     return redirect("/login")
 
 
@@ -239,9 +209,7 @@ def login():
 
 @app.route("/logout")
 def logout():
-
     session.clear()
-
     return redirect("/login")
 
 
@@ -263,10 +231,7 @@ def get_foods():
 
     conn.close()
 
-    return jsonify([
-        dict(food)
-        for food in foods
-    ])
+    return jsonify([dict(food) for food in foods])
 
 
 # =====================================
@@ -278,34 +243,20 @@ def create_order():
 
     data = request.get_json(silent=True)
 
-    if not data or not isinstance(
-        data.get("items"), list
-    ):
-
-        return jsonify({
-            "error": "Buyurtma ma'lumotlari noto'g'ri"
-        }), 400
+    if not data or not isinstance(data.get("items"), list):
+        return jsonify({"error": "Buyurtma ma'lumotlari noto'g'ri"}), 400
 
     if not data["items"]:
-
-        return jsonify({
-            "error": "Savat bo'sh"
-        }), 400
+        return jsonify({"error": "Savat bo'sh"}), 400
 
     try:
-
-        table_number = int(
-            data.get("table_number", 1)
-        )
+        table_number = int(data.get("table_number", 1))
 
         if table_number < 1 or table_number > 25:
             raise ValueError
 
     except (TypeError, ValueError):
-
-        return jsonify({
-            "error": "Stol raqami noto'g'ri"
-        }), 400
+        return jsonify({"error": "Stol raqami noto'g'ri"}), 400
 
     conn = connect_db()
     cursor = conn.cursor()
@@ -318,34 +269,17 @@ def create_order():
         for item in data["items"]:
 
             if not isinstance(item, dict):
-
-                raise ValueError(
-                    "Buyurtma tarkibi noto'g'ri"
-                )
+                raise ValueError("Buyurtma tarkibi noto'g'ri")
 
             try:
-
-                food_id = int(
-                    item.get("id")
-                )
-
+                food_id = int(item.get("id"))
             except (TypeError, ValueError):
-
-                raise ValueError(
-                    "Taom raqami noto'g'ri"
-                )
+                raise ValueError("Taom raqami noto'g'ri")
 
             quantity = item.get("quantity")
 
-            if (
-                type(quantity) is not int
-                or quantity < 1
-                or quantity > 100
-            ):
-
-                raise ValueError(
-                    "Taom soni noto'g'ri"
-                )
+            if type(quantity) is not int or quantity < 1 or quantity > 100:
+                raise ValueError("Taom soni noto'g'ri")
 
             food = cursor.execute("""
                 SELECT *
@@ -354,36 +288,18 @@ def create_order():
             """, (food_id,)).fetchone()
 
             if not food:
-
-                raise ValueError(
-                    "Taom topilmadi yoki mavjud emas"
-                )
+                raise ValueError("Taom topilmadi yoki mavjud emas")
 
             total += food["price"] * quantity
+            valid_items.append((food, quantity))
 
-            valid_items.append(
-                (food, quantity)
-            )
-
-        created_at = datetime.now().strftime(
-            "%Y-%m-%d %H:%M:%S"
-        )
+        created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         cursor.execute("""
             INSERT INTO orders
-            (
-                table_number,
-                total,
-                status,
-                payment_status,
-                created_at
-            )
+            (table_number, total, status, payment_status, created_at)
             VALUES (?, ?, 'new', 'unpaid', ?)
-        """, (
-            table_number,
-            total,
-            created_at
-        ))
+        """, (table_number, total, created_at))
 
         order_id = cursor.lastrowid
 
@@ -391,13 +307,7 @@ def create_order():
 
             cursor.execute("""
                 INSERT INTO order_items
-                (
-                    order_id,
-                    food_id,
-                    food_name,
-                    quantity,
-                    price
-                )
+                (order_id, food_id, food_name, quantity, price)
                 VALUES (?, ?, ?, ?, ?)
             """, (
                 order_id,
@@ -410,33 +320,19 @@ def create_order():
         conn.commit()
 
     except ValueError as error:
-
         conn.rollback()
         conn.close()
-
-        return jsonify({
-            "error": str(error)
-        }), 400
+        return jsonify({"error": str(error)}), 400
 
     except Exception:
-
         conn.rollback()
         conn.close()
-
-        app.logger.exception(
-            "Buyurtma saqlashda xatolik"
-        )
-
-        return jsonify({
-            "error": "Buyurtmani saqlashda xatolik"
-        }), 500
+        app.logger.exception("Buyurtma saqlashda xatolik")
+        return jsonify({"error": "Buyurtmani saqlashda xatolik"}), 500
 
     conn.close()
 
-    socketio.emit(
-        "new_order",
-        {"order_id": order_id}
-    )
+    socketio.emit("new_order", {"order_id": order_id})
 
     return jsonify({
         "success": True,
@@ -450,11 +346,7 @@ def create_order():
 # =====================================
 
 @app.route("/api/orders")
-@role_required(
-    "admin",
-    "kitchen",
-    "cashier"
-)
+@role_required("admin", "kitchen", "cashier")
 def get_orders():
 
     conn = connect_db()
@@ -476,28 +368,16 @@ def get_orders():
         """, (order["id"],)).fetchall()
 
         result.append({
-
             "id": order["id"],
-
             "table_number": order["table_number"],
-
             "total": order["total"],
-
             "status": order["status"],
-
             "payment_status": order["payment_status"],
-
             "created_at": order["created_at"],
-
-            "items": [
-                dict(item)
-                for item in items
-            ]
-
+            "items": [dict(item) for item in items]
         })
 
     conn.close()
-
     return jsonify(result)
 
 
@@ -505,27 +385,15 @@ def get_orders():
 # OSHXONA: BUYURTMA HOLATI
 # =====================================
 
-@app.route(
-    "/api/kitchen/orders/<int:order_id>/status",
-    methods=["POST"]
-)
+@app.route("/api/kitchen/orders/<int:order_id>/status", methods=["POST"])
 @role_required("kitchen")
 def kitchen_update_status(order_id):
 
-    data = request.get_json(
-        silent=True
-    ) or {}
-
+    data = request.get_json(silent=True) or {}
     status = data.get("status")
 
-    if status not in (
-        "preparing",
-        "ready"
-    ):
-
-        return jsonify({
-            "error": "Buyurtma holati noto'g'ri"
-        }), 400
+    if status not in ("preparing", "ready"):
+        return jsonify({"error": "Buyurtma holati noto'g'ri"}), 400
 
     conn = connect_db()
 
@@ -536,101 +404,58 @@ def kitchen_update_status(order_id):
     """, (order_id,)).fetchone()
 
     if not order:
-
         conn.close()
-
-        return jsonify({
-            "error": "Buyurtma topilmadi"
-        }), 404
+        return jsonify({"error": "Buyurtma topilmadi"}), 404
 
     conn.execute("""
         UPDATE orders
         SET status=?
         WHERE id=?
-    """, (
-        status,
-        order_id
-    ))
+    """, (status, order_id))
 
     conn.commit()
     conn.close()
 
-    socketio.emit(
-        "order_updated",
-        {
-            "order_id": order_id,
-            "status": status
-        }
-    )
-
-    return jsonify({
-        "success": True,
+    socketio.emit("order_updated", {
+        "order_id": order_id,
         "status": status
     })
+
+    return jsonify({"success": True, "status": status})
 
 
 # =====================================
 # ADMIN: TAOM QO'SHISH
 # =====================================
 
-@app.route(
-    "/api/admin/foods",
-    methods=["POST"]
-)
+@app.route("/api/admin/foods", methods=["POST"])
 @role_required("admin")
 def admin_add_food():
 
-    name = request.form.get(
-        "name", ""
-    ).strip()
-
-    category = request.form.get(
-        "category", ""
-    ).strip()
+    name = request.form.get("name", "").strip()
+    category = request.form.get("category", "").strip()
 
     try:
-
-        price = int(
-            request.form.get("price", 0)
-        )
-
+        price = int(request.form.get("price", 0))
     except (TypeError, ValueError):
-
-        return jsonify({
-            "error": "Narx noto'g'ri"
-        }), 400
+        return jsonify({"error": "Narx noto'g'ri"}), 400
 
     if not name or price <= 0:
-
-        return jsonify({
-            "error": "Taom nomi va narxini kiriting"
-        }), 400
+        return jsonify({"error": "Taom nomi va narxini kiriting"}), 400
 
     image_path = ""
-
     image = request.files.get("image")
 
     if image and image.filename:
 
         if not allowed_file(image.filename):
-
             return jsonify({
                 "error": "PNG, JPG, JPEG yoki WEBP rasm yuklang"
             }), 400
 
-        original_name = secure_filename(
-            image.filename
-        )
-
-        extension = original_name.rsplit(
-            ".", 1
-        )[1].lower()
-
-        filename = (
-            str(uuid.uuid4())
-            + "."
-            + extension
-        )
+        original_name = secure_filename(image.filename)
+        extension = original_name.rsplit(".", 1)[1].lower()
+        filename = str(uuid.uuid4()) + "." + extension
 
         save_path = os.path.join(
             app.config["UPLOAD_FOLDER"],
@@ -638,49 +463,27 @@ def admin_add_food():
         )
 
         image.save(save_path)
-
-        image_path = (
-            "/static/uploads/"
-            + filename
-        )
+        image_path = "/static/uploads/" + filename
 
     conn = connect_db()
 
     conn.execute("""
-        INSERT INTO foods
-        (
-            name,
-            price,
-            category,
-            image,
-            available
-        )
+        INSERT INTO foods (name, price, category, image, available)
         VALUES (?, ?, ?, ?, 1)
-    """, (
-        name,
-        price,
-        category,
-        image_path
-    ))
+    """, (name, price, category, image_path))
 
     conn.commit()
     conn.close()
 
     socketio.emit("foods_updated")
-
-    return jsonify({
-        "success": True
-    })
+    return jsonify({"success": True})
 
 
 # =====================================
 # ADMIN: TAOMNI O'CHIRISH
 # =====================================
 
-@app.route(
-    "/api/admin/foods/<int:food_id>",
-    methods=["DELETE"]
-)
+@app.route("/api/admin/foods/<int:food_id>", methods=["DELETE"])
 @role_required("admin")
 def admin_delete_food(food_id):
 
@@ -693,12 +496,8 @@ def admin_delete_food(food_id):
     """, (food_id,)).fetchone()
 
     if not food:
-
         conn.close()
-
-        return jsonify({
-            "error": "Taom topilmadi"
-        }), 404
+        return jsonify({"error": "Taom topilmadi"}), 404
 
     conn.execute("""
         UPDATE foods
@@ -710,10 +509,7 @@ def admin_delete_food(food_id):
     conn.close()
 
     socketio.emit("foods_updated")
-
-    return jsonify({
-        "success": True
-    })
+    return jsonify({"success": True})
 
 
 # =====================================
@@ -725,24 +521,12 @@ def admin_delete_food(food_id):
 def admin_stats():
 
     today = datetime.now().date()
-
-    week_start = today - timedelta(
-        days=today.weekday()
-    )
-
+    week_start = today - timedelta(days=today.weekday())
     month_start = today.replace(day=1)
 
-    today_text = today.strftime(
-        "%Y-%m-%d"
-    )
-
-    week_text = week_start.strftime(
-        "%Y-%m-%d"
-    )
-
-    month_text = month_start.strftime(
-        "%Y-%m-%d"
-    )
+    today_text = today.strftime("%Y-%m-%d")
+    week_text = week_start.strftime("%Y-%m-%d")
+    month_text = month_start.strftime("%Y-%m-%d")
 
     conn = connect_db()
 
@@ -751,37 +535,27 @@ def admin_stats():
         FROM orders
         WHERE payment_status='paid'
         AND DATE(created_at)=?
-    """, (
-        today_text,
-    )).fetchone()[0]
+    """, (today_text,)).fetchone()[0]
 
     week_income = conn.execute("""
         SELECT COALESCE(SUM(total), 0)
         FROM orders
         WHERE payment_status='paid'
         AND DATE(created_at) BETWEEN ? AND ?
-    """, (
-        week_text,
-        today_text
-    )).fetchone()[0]
+    """, (week_text, today_text)).fetchone()[0]
 
     month_income = conn.execute("""
         SELECT COALESCE(SUM(total), 0)
         FROM orders
         WHERE payment_status='paid'
         AND DATE(created_at) BETWEEN ? AND ?
-    """, (
-        month_text,
-        today_text
-    )).fetchone()[0]
+    """, (month_text, today_text)).fetchone()[0]
 
     order_count = conn.execute("""
         SELECT COUNT(*)
         FROM orders
         WHERE DATE(created_at)=?
-    """, (
-        today_text,
-    )).fetchone()[0]
+    """, (today_text,)).fetchone()[0]
 
     food_count = conn.execute("""
         SELECT COUNT(*)
@@ -790,41 +564,25 @@ def admin_stats():
     """).fetchone()[0]
 
     top_foods = conn.execute("""
-        SELECT
-            oi.food_name,
-            SUM(oi.quantity) AS sold_count
+        SELECT oi.food_name, SUM(oi.quantity) AS sold_count
         FROM order_items oi
-        JOIN orders o
-            ON o.id = oi.order_id
+        JOIN orders o ON o.id = oi.order_id
         WHERE o.payment_status='paid'
         AND DATE(o.created_at) BETWEEN ? AND ?
         GROUP BY oi.food_name
         ORDER BY sold_count DESC
         LIMIT 10
-    """, (
-        month_text,
-        today_text
-    )).fetchall()
+    """, (month_text, today_text)).fetchall()
 
     conn.close()
 
     return jsonify({
-
         "today_income": today_income,
-
         "week_income": week_income,
-
         "month_income": month_income,
-
         "order_count": order_count,
-
         "food_count": food_count,
-
-        "top_foods": [
-            dict(food)
-            for food in top_foods
-        ]
-
+        "top_foods": [dict(food) for food in top_foods]
     })
 
 
@@ -836,40 +594,20 @@ def admin_stats():
 @role_required("admin")
 def admin_reports():
 
-    period = request.args.get(
-        "period",
-        "day"
-    )
-
+    period = request.args.get("period", "day")
     today = datetime.now().date()
 
     if period == "day":
-
         start_date = today
-
     elif period == "week":
-
-        start_date = today - timedelta(
-            days=today.weekday()
-        )
-
+        start_date = today - timedelta(days=today.weekday())
     elif period == "month":
-
         start_date = today.replace(day=1)
-
     else:
+        return jsonify({"error": "Hisobot turi noto'g'ri"}), 400
 
-        return jsonify({
-            "error": "Hisobot turi noto'g'ri"
-        }), 400
-
-    start = start_date.strftime(
-        "%Y-%m-%d"
-    )
-
-    end = today.strftime(
-        "%Y-%m-%d"
-    )
+    start = start_date.strftime("%Y-%m-%d")
+    end = today.strftime("%Y-%m-%d")
 
     conn = connect_db()
 
@@ -878,68 +616,42 @@ def admin_reports():
         FROM orders
         WHERE payment_status='paid'
         AND DATE(created_at) BETWEEN ? AND ?
-    """, (
-        start,
-        end
-    )).fetchone()[0]
+    """, (start, end)).fetchone()[0]
 
     paid_orders = conn.execute("""
         SELECT COUNT(*)
         FROM orders
         WHERE payment_status='paid'
         AND DATE(created_at) BETWEEN ? AND ?
-    """, (
-        start,
-        end
-    )).fetchone()[0]
+    """, (start, end)).fetchone()[0]
 
     total_orders = conn.execute("""
         SELECT COUNT(*)
         FROM orders
         WHERE DATE(created_at) BETWEEN ? AND ?
-    """, (
-        start,
-        end
-    )).fetchone()[0]
+    """, (start, end)).fetchone()[0]
 
     top_foods = conn.execute("""
-        SELECT
-            oi.food_name,
-            SUM(oi.quantity) AS sold_count
+        SELECT oi.food_name, SUM(oi.quantity) AS sold_count
         FROM order_items oi
-        JOIN orders o
-            ON o.id = oi.order_id
+        JOIN orders o ON o.id = oi.order_id
         WHERE o.payment_status='paid'
         AND DATE(o.created_at) BETWEEN ? AND ?
         GROUP BY oi.food_name
         ORDER BY sold_count DESC
         LIMIT 10
-    """, (
-        start,
-        end
-    )).fetchall()
+    """, (start, end)).fetchall()
 
     conn.close()
 
     return jsonify({
-
         "period": period,
-
         "start_date": start,
-
         "end_date": end,
-
         "income": income,
-
         "paid_orders": paid_orders,
-
         "total_orders": total_orders,
-
-        "top_foods": [
-            dict(food)
-            for food in top_foods
-        ]
-
+        "top_foods": [dict(food) for food in top_foods]
     })
 
 
@@ -949,7 +661,6 @@ def admin_reports():
 
 @app.errorhandler(413)
 def file_too_large(error):
-
     return jsonify({
         "error": "Rasm hajmi 5 MB dan oshmasligi kerak"
     }), 413

@@ -19,6 +19,7 @@ def create_tables():
     conn = connect_db()
     cursor = conn.cursor()
 
+    # TAOMLAR
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS foods (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,6 +31,7 @@ def create_tables():
         )
     """)
 
+    # BUYURTMALAR
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,6 +43,7 @@ def create_tables():
         )
     """)
 
+    # BUYURTMA TARKIBI
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS order_items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -49,6 +52,16 @@ def create_tables():
             food_name TEXT,
             quantity INTEGER,
             price INTEGER
+        )
+    """)
+
+    # FOYDALANUVCHILAR
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            role TEXT NOT NULL
         )
     """)
 

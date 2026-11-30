@@ -4,7 +4,7 @@ from flask import (
 )
 
 from flask_socketio import SocketIO
-from database import create_tables, connect_db
+from database import create_tables, connect_db, create_default_users
 
 from datetime import datetime, timedelta
 from werkzeug.utils import secure_filename
@@ -60,6 +60,7 @@ socketio = SocketIO(
 # =====================================
 
 create_tables()
+create_default_users()
 
 
 # =====================================

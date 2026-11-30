@@ -1,6 +1,13 @@
 import sqlite3
 import os
 
+from werkzeug.security import generate_password_hash
+
+
+# =====================================
+# DATABASE SOZLAMALARI
+# =====================================
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 DB_FOLDER = os.path.join(BASE_DIR, "database")
@@ -9,13 +16,22 @@ os.makedirs(DB_FOLDER, exist_ok=True)
 DB_PATH = os.path.join(DB_FOLDER, "kamol.db")
 
 
+# =====================================
+# DATABASE ULANISH
+# =====================================
+
 def connect_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 
+# =====================================
+# JADVALLARNI YARATISH
+# =====================================
+
 def create_tables():
+
     conn = connect_db()
     cursor = conn.cursor()
 
@@ -67,3 +83,46 @@ def create_tables():
 
     conn.commit()
     conn.close()
+
+
+# =====================================
+# RENDER UCHUN HISOBLAR YARATISH
+# =====================================
+
+def create_default_users():
+
+    conn = connect_db()
+
+    accounts = [
+        ("admin", "ADMIN_USERNAME", "ADMIN_PASSWORD"),
+        ("kitchen", "KITCHEN_USERNAME", "KITCHEN_PASSWORD"),
+        ("cashier", "CASHIER_USERNAME", "CASHIER_PASSWORD")
+    ]
+
+    try:
+
+        for role, username_key, password_key in accounts:
+
+            username = os.environ.get(username_key)
+            password = os.environ.get(password_key)
+
+            if not username or not password:
+                continue
+
+            if len(username) < 3 or len(password) < 8:
+                continue
+
+            conn.execute("""
+                INSERT OR IGNORE INTO users
+                (username, password, role)
+                VALUES (?, ?, ?)
+            """, (
+                username,
+                generate_password_hash(password),
+                role
+            ))
+
+        conn.commit()
+
+    finally:
+        conn.close()

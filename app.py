@@ -61,16 +61,13 @@ ALLOWED_EXTENSIONS = {
 
 socketio = SocketIO(
     app,
-    async_mode="eventlet"
+    async_mode="threading"
 )
 
 
 # =====================================
 # DATABASE
 # =====================================
-
-# Gunicorn orqali ishga tushganda ham
-# jadvallar tayyor bo'lishi kerak.
 
 create_tables()
 
@@ -311,7 +308,6 @@ def create_order():
         }), 400
 
     conn = connect_db()
-
     cursor = conn.cursor()
 
     total = 0
@@ -557,7 +553,6 @@ def kitchen_update_status(order_id):
     ))
 
     conn.commit()
-
     conn.close()
 
     socketio.emit(
@@ -669,7 +664,6 @@ def admin_add_food():
     ))
 
     conn.commit()
-
     conn.close()
 
     socketio.emit("foods_updated")
@@ -713,7 +707,6 @@ def admin_delete_food(food_id):
     """, (food_id,))
 
     conn.commit()
-
     conn.close()
 
     socketio.emit("foods_updated")

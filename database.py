@@ -83,10 +83,7 @@ def create_tables():
             )
         """)
 
-        # =====================================
-        # BUYURTMALARGA TO'LOV TURINI QO'SHISH
-        # =====================================
-
+        # TO'LOV TURINI TEKSHIRISH
         columns = [
             row["name"]
             for row in cursor.execute(
@@ -149,6 +146,53 @@ def create_default_users():
             ))
 
         conn.commit()
+
+    finally:
+        conn.close()
+
+
+# =====================================
+# NAMUNAVIY TAOMLAR
+# =====================================
+
+def create_sample_foods():
+
+    foods = [
+        ("Mol go‘shtli kabob", 25000, "Kabob"),
+        ("Tovuq kabob", 20000, "Kabob"),
+        ("Jigar kabob", 22000, "Kabob"),
+        ("Qiyma kabob", 18000, "Kabob"),
+        ("Qo‘y go‘shtli kabob", 30000, "Kabob"),
+        ("Osh", 30000, "Milliy taomlar"),
+        ("Sho‘rva", 25000, "Milliy taomlar"),
+        ("Manti", 28000, "Milliy taomlar"),
+        ("Chuchvara", 25000, "Milliy taomlar"),
+        ("Norin", 30000, "Milliy taomlar")
+    ]
+
+    conn = connect_db()
+
+    try:
+
+        count = conn.execute("""
+            SELECT COUNT(*)
+            FROM foods
+        """).fetchone()[0]
+
+        if count == 0:
+
+            conn.executemany("""
+                INSERT INTO foods
+                (name, price, category, image, available)
+                VALUES (?, ?, ?, '', 1)
+            """, foods)
+
+            conn.commit()
+
+            print("10 ta namunaviy taom qo‘shildi!")
+
+        else:
+            print("Menyuda taomlar mavjud. Namunalar qayta qo‘shilmadi.")
 
     finally:
         conn.close()

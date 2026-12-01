@@ -1,409 +1,304 @@
-```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>KABOBCHI KAMOL — KASSIR</title>
-
-    <link rel="stylesheet" href="/static/style.css">
-
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             background: #090909;
             color: white;
             font-family: Arial, sans-serif;
+            padding: 25px;
         }
-
-        .cashier-container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 15px;
-        }
-
-        .cashier-header {
+        header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 15px;
+            border-bottom: 1px solid #d4af37;
+            padding-bottom: 20px;
             margin-bottom: 25px;
         }
-
-        .cashier-header h2 {
-            color: #d4af37;
-        }
-
-        .orders-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-            gap: 20px;
-        }
-
-        .order-card {
-            background: #171717;
-            border: 1px solid #444;
-            border-radius: 14px;
-            padding: 20px;
-        }
-
-        .order-card h3 {
-            color: #f5d76e;
-            margin-bottom: 12px;
-        }
-
-        .order-items {
-            border-top: 1px solid #444;
-            border-bottom: 1px solid #444;
-            padding: 12px 0;
-            margin: 12px 0;
-        }
-
-        .order-item {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            margin: 8px 0;
-        }
-
-        .order-total {
-            font-size: 20px;
+        h1, h2 { color: #f5d76e; }
+        header p { color: #aaa; margin-top: 8px; }
+        button, .logout {
+            border: 0;
+            border-radius: 8px;
+            padding: 12px 17px;
             font-weight: bold;
-            color: #f5d76e;
-            margin: 15px 0;
-        }
-
-        .payment-select {
-            width: 100%;
-            padding: 12px;
-            background: #252525;
-            color: white;
-            border: 1px solid #d4af37;
-            border-radius: 8px;
-            margin: 10px 0;
-        }
-
-        .pay-button,
-        .receipt-button {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
             cursor: pointer;
-            font-weight: bold;
-            margin-top: 8px;
-        }
-
-        .pay-button {
-            background: #d4af37;
-            color: black;
-        }
-
-        .receipt-button {
-            background: #333;
-            color: white;
-        }
-
-        .empty-message {
-            text-align: center;
-            padding: 50px 15px;
-            background: #171717;
-            border-radius: 12px;
-            color: #bbb;
-        }
-
-        .logout-button {
-            background: #292929;
-            color: white;
-            border: 1px solid #d4af37;
-            padding: 10px 18px;
-            border-radius: 8px;
             text-decoration: none;
         }
-
+        .gold { background: #d4af37; color: #090909; }
+        .logout { background: #292929; color: white; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat, .order {
+            background: #181818;
+            border: 1px solid #383020;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .stat p { color: #aaa; margin-bottom: 12px; }
+        .stat h2 { font-size: 26px; }
+        .section { margin-top: 30px; }
+        .section h2 { margin-bottom: 16px; }
+        .orders {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        .order h3 { color: #f5d76e; margin-bottom: 12px; }
+        .order p { color: #bbb; margin: 8px 0; }
+        .order ul { padding-left: 20px; margin: 15px 0; line-height: 1.8; }
+        .total { color: #f5d76e !important; font-size: 20px; font-weight: bold; }
+        .actions { display: flex; gap: 8px; margin-top: 15px; }
+        .actions button { flex: 1; }
+        .card { background: #315b91; color: white; }
+        .receipt { background: #333; color: white; }
+        .empty {
+            background: #181818;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            color: #aaa;
+        }
+        .badge {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 20px;
+            background: #4a2518;
+            color: #ffb18b;
+            font-size: 12px;
+            margin: 8px 0;
+        }
+        .badge.paid { background: #174b2b; color: #8df5ae; }
+        @media(max-width: 650px) {
+            body { padding: 14px; }
+            .stats { grid-template-columns: 1fr; }
+        }
         @media print {
-            body * {
-                visibility: hidden;
-            }
-
-            #receipt-area,
-            #receipt-area * {
-                visibility: visible;
-            }
-
-            #receipt-area {
+            body * { visibility: hidden; }
+            #receipt, #receipt * { visibility: visible; }
+            #receipt {
+                display: block !important;
                 position: absolute;
                 left: 0;
                 top: 0;
                 width: 100%;
-                color: black;
                 background: white;
+                color: black;
+                padding: 20px;
             }
         }
     </style>
 </head>
-
 <body>
 
 <header>
-    <h1>💵 KASSIR PANELI</h1>
-    <p>To‘lovlarni boshqarish</p>
+    <div>
+        <h1>💵 KASSIR PANELI</h1>
+        <p>KABOBCHI KAMOL — To‘lovlarni boshqarish</p>
+    </div>
+    <div>
+        <button class="gold" onclick="loadOrders()">🔄 Yangilash</button>
+        <a class="logout" href="/logout">Chiqish</a>
+    </div>
 </header>
 
-<main class="cashier-container">
-
-    <div class="cashier-header">
-        <h2>To‘lov kutilayotgan buyurtmalar</h2>
-        <a href="/logout" class="logout-button">Chiqish</a>
+<section class="stats">
+    <div class="stat">
+        <p>📦 Jami buyurtmalar</p>
+        <h2 id="totalCount">0</h2>
     </div>
-
-    <div id="payments" class="orders-grid">
-        <div class="empty-message">Buyurtmalar yuklanmoqda...</div>
+    <div class="stat">
+        <p>⏳ To‘lov kutilmoqda</p>
+        <h2 id="unpaidCount">0</h2>
     </div>
+    <div class="stat">
+        <p>💰 To‘langan buyurtmalar summasi</p>
+        <h2 id="incomeCount">0 so‘m</h2>
+    </div>
+</section>
 
-    <h2 style="color:#d4af37; margin:35px 0 20px;">
-        To‘langan buyurtmalar
-    </h2>
+<section class="section">
+    <h2>⏳ To‘lov kutilayotgan buyurtmalar</h2>
+    <div class="orders" id="unpaidOrders">
+        <div class="empty">Buyurtmalar yuklanmoqda...</div>
+    </div>
+</section>
 
-    <div id="paid-orders" class="orders-grid"></div>
+<section class="section">
+    <h2>✅ To‘langan buyurtmalar</h2>
+    <div class="orders" id="paidOrders">
+        <div class="empty">Buyurtmalar yuklanmoqda...</div>
+    </div>
+</section>
 
-</main>
-
-<div id="receipt-area" style="display:none;"></div>
-
-<script src="/socket.io/socket.io.js"></script>
+<div id="receipt" style="display:none"></div>
 
 <script>
-const payments = document.getElementById("payments");
-const paidOrders = document.getElementById("paid-orders");
+let allOrders = [];
 
 function money(value) {
     return Number(value).toLocaleString("uz-UZ") + " so‘m";
 }
 
-function createOrderCard(order, paid = false) {
-
-    const card = document.createElement("div");
-    card.className = "order-card";
-
-    const title = document.createElement("h3");
-    title.textContent = "Buyurtma #" + order.id;
-    card.appendChild(title);
-
-    const table = document.createElement("p");
-    table.textContent = "🪑 Stol: " + order.table_number;
-    card.appendChild(table);
-
-    const status = document.createElement("p");
-    status.textContent = "Holati: " + order.status;
-    card.appendChild(status);
-
-    const itemsBox = document.createElement("div");
-    itemsBox.className = "order-items";
-
-    (order.items || []).forEach(item => {
-        const row = document.createElement("div");
-        row.className = "order-item";
-
-        const name = document.createElement("span");
-        name.textContent = item.food_name + " × " + item.quantity;
-
-        const price = document.createElement("span");
-        price.textContent = money(item.price * item.quantity);
-
-        row.append(name, price);
-        itemsBox.appendChild(row);
-    });
-
-    card.appendChild(itemsBox);
-
-    const total = document.createElement("div");
-    total.className = "order-total";
-    total.textContent = "Jami: " + money(order.total);
-    card.appendChild(total);
-
-    if (!paid) {
-
-        const select = document.createElement("select");
-        select.className = "payment-select";
-
-        const cash = document.createElement("option");
-        cash.value = "cash";
-        cash.textContent = "Naqd pul";
-
-        const cardOption = document.createElement("option");
-        cardOption.value = "card";
-        cardOption.textContent = "Plastik karta";
-
-        select.append(cash, cardOption);
-        card.appendChild(select);
-
-        const button = document.createElement("button");
-        button.className = "pay-button";
-        button.textContent = "To‘lovni tasdiqlash";
-
-        button.addEventListener("click", () => {
-            confirmPayment(order.id, select.value, button);
-        });
-
-        card.appendChild(button);
-
-    } else {
-
-        const paidText = document.createElement("p");
-        paidText.textContent = "✅ To‘lov amalga oshirilgan";
-        paidText.style.color = "#65d68a";
-        card.appendChild(paidText);
-
-        const receipt = document.createElement("button");
-        receipt.className = "receipt-button";
-        receipt.textContent = "🖨 Chek chiqarish";
-
-        receipt.addEventListener("click", () => {
-            printReceipt(order);
-        });
-
-        card.appendChild(receipt);
-    }
-
-    return card;
+function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;",
+        '"':"&quot;", "'":"&#39;"
+    })[c]);
 }
 
 async function loadOrders() {
-
     try {
-
         const response = await fetch("/api/orders");
 
         if (!response.ok) {
-            throw new Error("Buyurtmalarni olishda xatolik");
+            throw new Error("Buyurtmalarni olishda xatolik: " + response.status);
         }
 
-        const orders = await response.json();
+        allOrders = await response.json();
 
-        payments.replaceChildren();
-        paidOrders.replaceChildren();
+        const unpaid = allOrders.filter(o => o.payment_status !== "paid");
+        const paid = allOrders.filter(o => o.payment_status === "paid");
 
-        const unpaid = orders.filter(order => order.payment_status !== "paid");
-        const paid = orders.filter(order => order.payment_status === "paid");
+        document.getElementById("totalCount").textContent = allOrders.length;
+        document.getElementById("unpaidCount").textContent = unpaid.length;
 
-        if (unpaid.length === 0) {
-            const message = document.createElement("div");
-            message.className = "empty-message";
-            message.textContent = "To‘lov kutilayotgan buyurtmalar yo‘q.";
-            payments.appendChild(message);
-        } else {
-            unpaid.forEach(order => {
-                payments.appendChild(createOrderCard(order));
-            });
-        }
+        const income = paid.reduce((sum, o) => sum + Number(o.total), 0);
+        document.getElementById("incomeCount").textContent = money(income);
 
-        if (paid.length === 0) {
-            const message = document.createElement("div");
-            message.className = "empty-message";
-            message.textContent = "Hozircha to‘langan buyurtmalar yo‘q.";
-            paidOrders.appendChild(message);
-        } else {
-            paid.forEach(order => {
-                paidOrders.appendChild(createOrderCard(order, true));
-            });
-        }
+        renderOrders(unpaid, "unpaidOrders", false);
+        renderOrders(paid, "paidOrders", true);
 
     } catch (error) {
-        payments.textContent = "Buyurtmalarni yuklashda xatolik. Sahifani yangilang.";
         console.error(error);
+        document.getElementById("unpaidOrders").innerHTML =
+            '<div class="empty">Buyurtmalarni yuklab bo‘lmadi. Yangilashni bosing.</div>';
     }
 }
 
-async function confirmPayment(orderId, method, button) {
+function renderOrders(orders, containerId, isPaid) {
+    const container = document.getElementById(containerId);
 
-    if (!confirm("To‘lovni tasdiqlaysizmi?")) {
+    if (!orders.length) {
+        container.innerHTML = '<div class="empty">Hozircha buyurtmalar yo‘q.</div>';
         return;
     }
 
-    button.disabled = true;
-    button.textContent = "Tekshirilmoqda...";
+    container.innerHTML = orders.map(order => {
+        const items = (order.items || []).map(item =>
+            `<li>${safe(item.food_name)} — ${item.quantity} dona × ${money(item.price)}</li>`
+        ).join("");
+
+        return `
+            <article class="order">
+                <h3>🪑 Stol № ${safe(order.table_number)}</h3>
+                <p>Buyurtma № ${order.id}</p>
+                <p>Vaqt: ${safe(order.created_at)}</p>
+                <span class="badge ${isPaid ? 'paid' : ''}">
+                    ${isPaid ? '✅ TO‘LANGAN' : '⏳ TO‘LOV KUTILMOQDA'}
+                </span>
+                <ul>${items}</ul>
+                <p class="total">Jami: ${money(order.total)}</p>
+                ${isPaid ? `
+                    <p>To‘lov turi: ${order.payment_method === 'cash' ? 'Naqd pul' : 'Karta'}</p>
+                    <div class="actions">
+                        <button class="receipt" onclick="printReceipt(${order.id})">🖨 Chek chiqarish</button>
+                    </div>
+                ` : `
+                    <div class="actions">
+                        <button class="gold" onclick="payOrder(${order.id}, 'cash')">💵 Naqd</button>
+                        <button class="card" onclick="payOrder(${order.id}, 'card')">💳 Karta</button>
+                    </div>
+                `}
+            </article>
+        `;
+    }).join("");
+}
+
+async function payOrder(id, method) {
+    const order = allOrders.find(o => o.id === id);
+    if (!order) return;
+
+    const methodName = method === "cash" ? "naqd pul" : "karta";
+
+    if (!confirm(`Buyurtma №${id} uchun ${money(order.total)} ${methodName} orqali qabul qilindimi?`)) {
+        return;
+    }
 
     try {
-
-        const response = await fetch(
-            "/api/cashier/orders/" + orderId + "/pay",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    payment_method: method
-                })
-            }
-        );
+        const response = await fetch(`/api/cashier/orders/${id}/pay`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({payment_method: method})
+        });
 
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.error || "To‘lov amalga oshmadi");
+            alert(result.error || "To‘lovni tasdiqlashda xatolik");
+            return;
         }
 
-        alert("To‘lov muvaffaqiyatli tasdiqlandi!");
-        loadOrders();
+        alert("To‘lov tasdiqlandi!");
+        await loadOrders();
+        printReceipt(id);
 
     } catch (error) {
-
-        alert(error.message);
-        button.disabled = false;
-        button.textContent = "To‘lovni tasdiqlash";
+        alert("Server bilan aloqa yo‘q.");
     }
 }
 
-function printReceipt(order) {
+function printReceipt(id) {
+    const order = allOrders.find(o => o.id === id);
 
-    const area = document.getElementById("receipt-area");
+    if (!order || order.payment_status !== "paid") {
+        alert("Avval to‘lov tasdiqlanishi kerak.");
+        return;
+    }
 
-    let html = `
-        <div style="font-family:monospace; padding:15px; max-width:300px;">
-            <h2 style="text-align:center;">KABOBCHI KAMOL</h2>
-            <p style="text-align:center;">TO‘LOV CHEKI</p>
+    const items = (order.items || []).map(item => `
+        <p>${safe(item.food_name)} × ${item.quantity}
+        <span style="float:right">${money(item.price * item.quantity)}</span></p>
+    `).join("");
+
+    const method = order.payment_method === "cash" ? "Naqd pul" : "Karta";
+
+    document.getElementById("receipt").innerHTML = `
+        <div style="max-width:350px;margin:auto;font-family:Arial">
+            <h2 style="text-align:center;color:black">KABOBCHI KAMOL</h2>
+            <p style="text-align:center">TO‘LOV CHEKI</p>
             <hr>
-            <p>Buyurtma: #${order.id}</p>
-            <p>Stol: ${order.table_number}</p>
-            <p>Sana: ${order.created_at}</p>
+            <p>Buyurtma: №${order.id}</p>
+            <p>Stol: №${safe(order.table_number)}</p>
+            <p>Sana: ${safe(order.created_at)}</p>
             <hr>
-    `;
-
-    (order.items || []).forEach(item => {
-        html += `
-            <p>${item.food_name} × ${item.quantity}</p>
-            <p>${money(item.price * item.quantity)}</p>
-        `;
-    });
-
-    html += `
+            ${items}
             <hr>
             <h3>JAMI: ${money(order.total)}</h3>
-            <p style="text-align:center;">Xaridingiz uchun rahmat!</p>
+            <p>To‘lov: ${method}</p>
+            <p style="text-align:center;margin-top:25px">Xaridingiz uchun rahmat!</p>
         </div>
     `;
 
-    area.innerHTML = html;
-    area.style.display = "block";
-
+    document.getElementById("receipt").style.display = "block";
     window.print();
-
-    area.style.display = "none";
+    document.getElementById("receipt").style.display = "none";
 }
 
-const socket = io();
-
-socket.on("new_order", loadOrders);
-socket.on("order_updated", loadOrders);
-
 loadOrders();
-
 setInterval(loadOrders, 10000);
 </script>
 
 </body>
 </html>
-```

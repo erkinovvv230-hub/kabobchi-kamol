@@ -1,9 +1,44 @@
 let cart = [];
 let foods = [];
 
+let selectedCategory = "all";
+
+// =========================
 // PUL FORMATLASH
+// =========================
+
 function money(value) {
     return Number(value || 0).toLocaleString("uz-UZ") + " so'm";
+}
+
+
+// =========================
+// KATEGORIYANI ANIQLASH
+// =========================
+
+function normalizeCategory(category) {
+
+    const value = String(category || "")
+        .trim()
+        .toLowerCase();
+
+    if (["kabob", "kaboblar"].includes(value)) {
+        return "kaboblar";
+    }
+
+    if (["milliy taom", "milliy taomlar"].includes(value)) {
+        return "milliy taomlar";
+    }
+
+    if (["ichimlik", "ichimliklar"].includes(value)) {
+        return "ichimliklar";
+    }
+
+    if (["non", "nonlar"].includes(value)) {
+        return "nonlar";
+    }
+
+    return value;
 }
 
 
@@ -12,53 +47,132 @@ function money(value) {
 // =========================
 
 async function loadFoods() {
+
     const box = document.getElementById("foods");
+
     if (!box) return;
 
     try {
-        const response = await fetch("/api/foods");
-        foods = await response.json();
 
-        if (!foods.length) {
-            box.innerHTML = "Menyuda hozircha taom yo'q.";
-            return;
+        const response = await fetch("/api/foods");
+
+        if (!response.ok) {
+            throw new Error("Menyu yuklanmadi");
         }
 
-        box.innerHTML = foods.map(food => `
-            <div class="food-card">
+        foods = await response.json();
 
-                ${food.image ? `
-                    <img src="${food.image}"
-                         alt="${food.name}"
-                         style="width:100%;height:190px;object-fit:cover;border-radius:10px;">
-                ` : `
-                    <div style="height:190px;background:#eee;border-radius:10px;display:flex;align-items:center;justify-content:center;">
-                        🍽️ Rasm mavjud emas
-                    </div>
-                `}
-
-                <h3>${food.name}</h3>
-
-                <p>${food.category || "Umumiy"}</p>
-
-                <h3>${money(food.price)}</h3>
-
-                <button onclick="addToCart(${food.id})">
-                    🛒 Savatga qo'shish
-                </button>
-
-            </div>
-        `).join("");
+        renderFoods();
 
     } catch (error) {
+
         box.innerHTML = "Menyuni yuklashda xatolik!";
         console.log(error);
+
     }
 }
 
 
 // =========================
-// SAVAT
+// TAOMLARNI EKRANGA CHIQARISH
+// =========================
+
+function renderFoods() {
+
+    const box = document.getElementById("foods");
+
+    if (!box) return;
+
+    let filteredFoods = foods;
+
+    if (selectedCategory !== "all") {
+
+        filteredFoods = foods.filter(food =>
+            normalizeCategory(food.category) === selectedCategory
+        );
+
+    }
+
+    if (!filteredFoods.length) {
+
+        box.innerHTML = `
+            <p style="
+                color:#ccc;
+                grid-column:1/-1;
+                padding:20px;
+                text-align:center;
+            ">
+                Bu bo‘limda hozircha taom yo‘q.
+            </p>
+        `;
+
+        return;
+    }
+
+    box.innerHTML = filteredFoods.map(food => `
+
+        <div class="food-card">
+
+            ${food.image ? `
+                <img
+                    src="${food.image}"
+                    alt="${food.name}"
+                    onerror="this.style.display='none'"
+                >
+            ` : `
+                <div style="
+                    height:115px;
+                    background:#292929;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    border-radius:10px;
+                    margin-bottom:10px;
+                ">
+                    🍽️ Rasm mavjud emas
+                </div>
+            `}
+
+            <h3>${food.name}</h3>
+
+            <p>${food.category || "Umumiy"}</p>
+
+            <h3>${money(food.price)}</h3>
+
+            <button onclick="addToCart(${food.id})">
+                🛒 Savatga qo‘shish
+            </button>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+// =========================
+// BO'LIMNI TANLASH
+// =========================
+
+function filterFoods(category, button) {
+
+    selectedCategory = category;
+
+    document.querySelectorAll(".category-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    if (button) {
+        button.classList.add("active");
+    }
+
+    renderFoods();
+
+}
+
+
+// =========================
+// SAVATGA QO'SHISH
 // =========================
 
 function addToCart(id) {
@@ -70,19 +184,28 @@ function addToCart(id) {
     const item = cart.find(i => i.id === id);
 
     if (item) {
+
         item.quantity++;
+
     } else {
+
         cart.push({
             id: food.id,
             name: food.name,
             price: food.price,
             quantity: 1
         });
+
     }
 
     showCart();
+
 }
 
+
+// =========================
+// MIQDORNI O'ZGARTIRISH
+// =========================
 
 function changeQuantity(id, amount) {
 
@@ -93,12 +216,19 @@ function changeQuantity(id, amount) {
     item.quantity += amount;
 
     if (item.quantity <= 0) {
+
         cart = cart.filter(i => i.id !== id);
+
     }
 
     showCart();
+
 }
 
+
+// =========================
+// SAVATNI KO'RSATISH
+// =========================
 
 function showCart() {
 
@@ -107,8 +237,11 @@ function showCart() {
     if (!box) return;
 
     if (!cart.length) {
+
         box.innerHTML = "Savat hozircha bo'sh.";
+
         return;
+
     }
 
     let total = 0;
@@ -120,6 +253,7 @@ function showCart() {
         total += sum;
 
         return `
+
             <div class="cart-item">
 
                 <h3>${item.name}</h3>
@@ -139,11 +273,15 @@ function showCart() {
                 <p>Jami: ${money(sum)}</p>
 
             </div>
+
         `;
 
     }).join("") + `
+
         <h2>JAMI: ${money(total)}</h2>
+
     `;
+
 }
 
 
@@ -154,13 +292,17 @@ function showCart() {
 async function sendOrder() {
 
     if (!cart.length) {
+
         alert("Savat bo'sh!");
+
         return;
+
     }
 
     try {
 
         const response = await fetch("/api/orders", {
+
             method: "POST",
 
             headers: {
@@ -168,19 +310,26 @@ async function sendOrder() {
             },
 
             body: JSON.stringify({
+
                 table_number: 1,
+
                 items: cart.map(item => ({
                     id: item.id,
                     quantity: item.quantity
                 }))
+
             })
+
         });
 
         const result = await response.json();
 
         if (!response.ok) {
+
             alert(result.error || "Buyurtma yuborilmadi!");
+
             return;
+
         }
 
         alert(
@@ -194,8 +343,11 @@ async function sendOrder() {
         showCart();
 
     } catch (error) {
+
         alert("Server bilan bog'lanib bo'lmadi!");
+
     }
+
 }
 
 
@@ -213,6 +365,8 @@ async function loadAdminStats() {
 
         const data = await response.json();
 
+        if (!response.ok) return;
+
         document.getElementById("todayIncome").textContent =
             money(data.today_income);
 
@@ -223,8 +377,11 @@ async function loadAdminStats() {
             data.food_count;
 
     } catch (error) {
+
         console.log(error);
+
     }
+
 }
 
 
@@ -236,7 +393,9 @@ async function addFood() {
 
     const name = document.getElementById("foodName").value.trim();
 
-    const price = Number(document.getElementById("foodPrice").value);
+    const price = Number(
+        document.getElementById("foodPrice").value
+    );
 
     const category = document.getElementById("foodCategory").value.trim();
 
@@ -245,13 +404,27 @@ async function addFood() {
     const image = imageInput ? imageInput.files[0] : null;
 
     if (!name || !Number.isInteger(price) || price <= 0) {
+
         alert("Taom nomi va narxini to'g'ri kiriting!");
+
         return;
+
+    }
+
+    if (!category) {
+
+        alert("Taom kategoriyasini tanlang!");
+
+        return;
+
     }
 
     if (!image) {
+
         alert("Taom rasmini tanlang!");
+
         return;
+
     }
 
     const allowedTypes = [
@@ -261,13 +434,19 @@ async function addFood() {
     ];
 
     if (!allowedTypes.includes(image.type)) {
+
         alert("Faqat JPG, PNG yoki WEBP rasm tanlang!");
+
         return;
+
     }
 
     if (image.size > 5 * 1024 * 1024) {
+
         alert("Rasm hajmi 5 MB dan oshmasligi kerak!");
+
         return;
+
     }
 
     const formData = new FormData();
@@ -280,22 +459,31 @@ async function addFood() {
     try {
 
         const response = await fetch("/api/admin/foods", {
+
             method: "POST",
+
             body: formData
+
         });
 
         const result = await response.json();
 
         if (!response.ok) {
+
             alert(result.error || "Taom qo'shilmadi!");
+
             return;
+
         }
 
         alert("Taom muvaffaqiyatli qo'shildi!");
 
         document.getElementById("foodName").value = "";
+
         document.getElementById("foodPrice").value = "";
+
         document.getElementById("foodCategory").value = "";
+
         imageInput.value = "";
 
         const preview = document.getElementById("imagePreview");
@@ -305,13 +493,19 @@ async function addFood() {
         }
 
         loadAdminFoods();
+
         loadAdminStats();
+
         loadFoods();
 
     } catch (error) {
+
         alert("Server bilan bog'lanib bo'lmadi!");
+
         console.log(error);
+
     }
+
 }
 
 
@@ -331,9 +525,16 @@ async function loadAdminFoods() {
 
         const data = await response.json();
 
+        if (!response.ok) {
+            throw new Error("Taomlar olinmadi");
+        }
+
         if (!data.length) {
+
             box.innerHTML = "Taomlar mavjud emas.";
+
             return;
+
         }
 
         box.innerHTML = data.map(food => `
@@ -341,9 +542,18 @@ async function loadAdminFoods() {
             <div class="food-card">
 
                 ${food.image ? `
-                    <img src="${food.image}"
-                         alt="${food.name}"
-                         style="width:180px;height:130px;object-fit:cover;border-radius:10px;">
+
+                    <img
+                        src="${food.image}"
+                        alt="${food.name}"
+                        style="
+                            width:180px;
+                            height:130px;
+                            object-fit:cover;
+                            border-radius:10px;
+                        "
+                    >
+
                 ` : ""}
 
                 <h3>${food.name}</h3>
@@ -361,8 +571,11 @@ async function loadAdminFoods() {
         `).join("");
 
     } catch (error) {
+
         box.innerHTML = "Taomlarni yuklashda xatolik!";
+
     }
+
 }
 
 
@@ -378,23 +591,33 @@ async function deleteFood(id) {
 
         const response = await fetch(
             "/api/admin/foods/" + id,
-            { method: "DELETE" }
+            {
+                method: "DELETE"
+            }
         );
 
         const result = await response.json();
 
         if (!response.ok) {
+
             alert(result.error || "O'chirishda xatolik!");
+
             return;
+
         }
 
         loadAdminFoods();
+
         loadAdminStats();
+
         loadFoods();
 
     } catch (error) {
+
         alert("Server bilan bog'lanib bo'lmadi!");
+
     }
+
 }
 
 
@@ -414,9 +637,16 @@ async function loadAdminOrders() {
 
         const orders = await response.json();
 
+        if (!response.ok) {
+            throw new Error("Buyurtmalar olinmadi");
+        }
+
         if (!orders.length) {
+
             box.innerHTML = "Buyurtmalar mavjud emas.";
+
             return;
+
         }
 
         box.innerHTML = orders.map(order => `
@@ -436,10 +666,12 @@ async function loadAdminOrders() {
                 <p>To'lov: ${order.payment_status}</p>
 
                 ${order.items.map(item => `
+
                     <p>
                         ${item.food_name} —
                         ${item.quantity} dona
                     </p>
+
                 `).join("")}
 
             </div>
@@ -447,8 +679,11 @@ async function loadAdminOrders() {
         `).join("");
 
     } catch (error) {
+
         box.innerHTML = "Buyurtmalarni yuklashda xatolik!";
+
     }
+
 }
 
 
@@ -475,8 +710,11 @@ async function loadAdminReport() {
         const data = await response.json();
 
         if (!response.ok) {
+
             box.innerHTML = data.error || "Hisobot xatosi!";
+
             return;
+
         }
 
         box.innerHTML = `
@@ -485,25 +723,37 @@ async function loadAdminReport() {
 
                 <h3>📊 Hisobot</h3>
 
-                <p>Davr: ${data.start_date} — ${data.end_date}</p>
+                <p>
+                    Davr: ${data.start_date} — ${data.end_date}
+                </p>
 
                 <h2>💰 Tushum: ${money(data.income)}</h2>
 
-                <p>To'langan buyurtmalar: ${data.paid_orders}</p>
+                <p>
+                    To'langan buyurtmalar: ${data.paid_orders}
+                </p>
 
-                <p>Jami buyurtmalar: ${data.total_orders}</p>
+                <p>
+                    Jami buyurtmalar: ${data.total_orders}
+                </p>
 
                 <h3>🏆 Eng ko'p sotilgan taomlar</h3>
 
                 ${
+
                     data.top_foods.length
+
                     ? data.top_foods.map((food, index) => `
+
                         <p>
                             ${index + 1}. ${food.food_name}
                             — ${food.sold_count} dona
                         </p>
+
                     `).join("")
+
                     : "<p>Hozircha sotuv mavjud emas.</p>"
+
                 }
 
             </div>
@@ -511,8 +761,11 @@ async function loadAdminReport() {
         `;
 
     } catch (error) {
+
         box.innerHTML = "Hisobotni yuklashda xatolik!";
+
     }
+
 }
 
 
@@ -532,12 +785,17 @@ async function loadKitchenOrders() {
 
         const orders = await response.json();
 
+        if (!response.ok) {
+            throw new Error("Buyurtmalar olinmadi");
+        }
+
         const active = orders.filter(order =>
             order.status !== "ready" &&
             order.status !== "cancelled"
         );
 
         box.innerHTML = active.length
+
             ? active.map(order => `
 
                 <div class="food-card">
@@ -547,20 +805,26 @@ async function loadKitchenOrders() {
                     <h3>Stol: ${order.table_number}</h3>
 
                     ${order.items.map(item => `
+
                         <p>
                             ${item.food_name}
                             — ${item.quantity} dona
                         </p>
+
                     `).join("")}
 
                 </div>
 
             `).join("")
+
             : "Yangi buyurtmalar yo'q.";
 
     } catch (error) {
+
         box.innerHTML = "Xatolik!";
+
     }
+
 }
 
 
@@ -580,11 +844,16 @@ async function loadCashierOrders() {
 
         const orders = await response.json();
 
+        if (!response.ok) {
+            throw new Error("Buyurtmalar olinmadi");
+        }
+
         const unpaid = orders.filter(order =>
             order.payment_status === "unpaid"
         );
 
         box.innerHTML = unpaid.length
+
             ? unpaid.map(order => `
 
                 <div class="food-card">
@@ -598,11 +867,15 @@ async function loadCashierOrders() {
                 </div>
 
             `).join("")
+
             : "To'lov kutilayotgan buyurtmalar yo'q.";
 
     } catch (error) {
+
         box.innerHTML = "Xatolik!";
+
     }
+
 }
 
 
@@ -611,18 +884,30 @@ async function loadCashierOrders() {
 // =========================
 
 loadFoods();
+
 showCart();
 
 loadAdminStats();
+
 loadAdminFoods();
+
 loadAdminOrders();
 
 loadKitchenOrders();
+
 loadCashierOrders();
 
+
+// =========================
+// AVTOMATIK YANGILANISH
+// =========================
+
 setInterval(loadAdminStats, 10000);
+
 setInterval(loadAdminFoods, 15000);
+
 setInterval(loadAdminOrders, 5000);
 
 setInterval(loadKitchenOrders, 3000);
+
 setInterval(loadCashierOrders, 5000);

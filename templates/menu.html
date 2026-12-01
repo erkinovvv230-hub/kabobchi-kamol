@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -6,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>KABOBCHI KAMOL</title>
-
-    <link rel="stylesheet" href="/static/style.css">
 
     <style>
         * {
@@ -17,8 +14,8 @@
         }
 
         body.customer-body {
-            background: #090909 !important;
-            color: #fff !important;
+            background: #090909;
+            color: white;
             font-family: Arial, sans-serif;
             min-height: 100vh;
         }
@@ -26,23 +23,22 @@
         .customer-header {
             background: linear-gradient(135deg, #111, #211a08);
             border-bottom: 2px solid #d4af37;
-            padding: 28px 15px;
+            padding: 25px 15px;
             text-align: center;
         }
 
         .customer-header h1 {
-            color: #f5d76e !important;
-            font-size: 34px;
-            margin-bottom: 9px;
+            color: #f5d76e;
+            font-size: 30px;
+            margin-bottom: 8px;
         }
 
         .customer-header p {
-            color: #ccc !important;
-            font-size: 15px;
+            color: #ccc;
         }
 
         #tableInfo {
-            color: #f5d76e !important;
+            color: #f5d76e;
             margin-top: 12px;
             font-weight: bold;
         }
@@ -50,86 +46,113 @@
         .customer-container {
             max-width: 1200px;
             margin: auto;
-            padding: 25px 18px;
+            padding: 22px 15px;
         }
 
         .menu-heading {
-            color: #f5d76e !important;
-            font-size: 25px;
-            margin-bottom: 20px;
+            color: #f5d76e;
+            font-size: 24px;
+            margin-bottom: 18px;
         }
+
+        /* KATEGORIYALAR */
+
+        .category-menu {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 5px 2px 15px;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+        }
+
+        .category-btn {
+            flex: 0 0 auto;
+            padding: 12px 18px;
+            border: 1px solid #80651e;
+            border-radius: 25px;
+            background: #191919;
+            color: #f5d76e;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #b58b20, #f5d76e);
+            color: #090909;
+        }
+
+        /* TAOMLAR */
 
         #foods {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
             margin-bottom: 35px;
         }
 
         .food-card {
-            background: #191919 !important;
-            color: white !important;
-            border: 1px solid #4b3c16 !important;
+            background: #191919;
+            border: 1px solid #4b3c16;
             border-radius: 14px;
-            padding: 15px;
+            padding: 12px;
             overflow: hidden;
-            box-shadow: 0 5px 18px rgba(0,0,0,.35);
         }
 
         .food-card img {
             width: 100%;
-            height: 175px;
+            height: 160px;
             object-fit: cover;
             border-radius: 10px;
-            display: block;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
-        .food-card h3,
-        .food-card h2 {
-            color: #f5d76e !important;
+        .food-card h3 {
+            color: #f5d76e;
             margin: 8px 0;
         }
 
         .food-card p {
-            color: #ccc !important;
-            margin: 7px 0;
+            color: #ccc;
+            margin: 6px 0;
         }
 
         .food-card button {
             width: 100%;
-            margin-top: 12px;
-            background: linear-gradient(135deg, #b58b20, #f5d76e) !important;
-            color: #090909 !important;
+            margin-top: 10px;
             padding: 12px;
             border: none;
             border-radius: 8px;
+            background: linear-gradient(135deg, #b58b20, #f5d76e);
+            color: #090909;
             font-weight: bold;
             cursor: pointer;
         }
 
-        .food-card button:hover {
-            filter: brightness(1.15);
-        }
+        /* SAVAT */
 
         .cart-section {
             background: #171717;
             border: 1px solid #d4af37;
             border-radius: 14px;
-            padding: 20px;
-            margin-top: 20px;
+            padding: 18px;
+            margin-top: 25px;
         }
 
         #cart {
-            color: #fff !important;
             margin-top: 15px;
             line-height: 1.8;
         }
 
-        #cart button {
+        .cart-item {
+            border-bottom: 1px solid #444;
+            padding: 12px 0;
+        }
+
+        .cart-item button {
+            padding: 6px 12px;
             margin: 4px;
-            padding: 7px 12px;
-            border-radius: 6px;
         }
 
         .order-button {
@@ -145,10 +168,6 @@
             cursor: pointer;
         }
 
-        .order-button:hover {
-            filter: brightness(1.12);
-        }
-
         .customer-footer {
             text-align: center;
             padding: 25px;
@@ -157,13 +176,19 @@
             margin-top: 35px;
         }
 
+        @media(max-width: 900px) {
+            #foods {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
         @media(max-width: 600px) {
             .customer-header h1 {
-                font-size: 25px;
+                font-size: 24px;
             }
 
             .customer-container {
-                padding: 18px 12px;
+                padding: 15px 10px;
             }
 
             #foods {
@@ -172,21 +197,20 @@
             }
 
             .food-card {
-                padding: 9px;
+                padding: 8px;
             }
 
             .food-card img {
-                height: 125px;
+                height: 115px;
             }
 
             .food-card h3 {
-                font-size: 15px;
+                font-size: 14px;
             }
-        }
 
-        @media(max-width: 360px) {
-            #foods {
-                grid-template-columns: 1fr;
+            .category-btn {
+                padding: 10px 14px;
+                font-size: 13px;
             }
         }
     </style>
@@ -198,14 +222,41 @@
         <h1>🔥 KABOBCHI KAMOL</h1>
         <p>Milliy taomlar maskani</p>
 
-        <p id="tableInfo">
-            Stol aniqlanmoqda...
-        </p>
+        <p id="tableInfo">Stol aniqlanmoqda...</p>
     </header>
 
     <main class="customer-container">
 
         <h2 class="menu-heading">🍽️ Bizning menyu</h2>
+
+        <div class="category-menu">
+
+            <button class="category-btn active"
+                    onclick="filterFoods('all', this)">
+                🍽️ Barchasi
+            </button>
+
+            <button class="category-btn"
+                    onclick="filterFoods('kaboblar', this)">
+                🔥 Kaboblar
+            </button>
+
+            <button class="category-btn"
+                    onclick="filterFoods('milliy taomlar', this)">
+                🍲 Milliy taomlar
+            </button>
+
+            <button class="category-btn"
+                    onclick="filterFoods('ichimliklar', this)">
+                🥤 Ichimliklar
+            </button>
+
+            <button class="category-btn"
+                    onclick="filterFoods('nonlar', this)">
+                🫓 Nonlar
+            </button>
+
+        </div>
 
         <div id="foods">
             Taomlar yuklanmoqda...
@@ -223,9 +274,7 @@
                 id="orderBtn"
                 class="order-button"
                 onclick="sendOrder()">
-
                 🛍️ BUYURTMA BERISH
-
             </button>
 
         </section>
@@ -241,4 +290,3 @@
 
 </body>
 </html>
-```

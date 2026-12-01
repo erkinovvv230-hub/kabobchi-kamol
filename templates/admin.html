@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -9,7 +10,6 @@
     <link rel="stylesheet" href="/static/style.css">
 
     <style>
-        /* SIDEBAR */
         .sidebar {
             overflow-y: auto !important;
         }
@@ -41,7 +41,6 @@
             opacity: 1 !important;
         }
 
-        /* QR TUGMASI */
         .sidebar-menu .qr-menu-button {
             display: flex !important;
             visibility: visible !important;
@@ -70,7 +69,6 @@
             color: #090909 !important;
         }
 
-        /* BO'LIMLAR */
         .admin-section {
             display: none !important;
             width: 100%;
@@ -78,6 +76,24 @@
 
         .admin-section.active {
             display: block !important;
+        }
+
+        /* KATEGORIYA SELECT */
+        #foodCategory {
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0 18px;
+            background: #191919;
+            color: white;
+            border: 1px solid #80651e;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        #foodCategory option {
+            background: #191919;
+            color: white;
         }
 
         /* QR KODLAR */
@@ -195,7 +211,6 @@
                 📦 <span>Buyurtmalar</span>
             </button>
 
-            <!-- QR KODLAR TUGMASI -->
             <button type="button"
                     class="side-btn qr-menu-button"
                     onclick="showAdminSection('qr-codes', this)">
@@ -207,14 +222,6 @@
                     onclick="showAdminSection('reports', this)">
                 📈 <span>Hisobotlar</span>
             </button>
-
-            <a href="/kitchen" class="side-link">
-                👨‍🍳 <span>Oshxona</span>
-            </a>
-
-            <a href="/cashier" class="side-link">
-                💵 <span>Kassir</span>
-            </a>
 
             <a href="/" class="side-link">
                 🌐 <span>Mijozlar menyusi</span>
@@ -304,26 +311,33 @@
 
                 <input id="foodName"
                        type="text"
-                       placeholder="Masalan: Mol go‘shtli kabob">
+                       placeholder="Masalan: Mol go‘shtli kabob"
+                       required>
 
                 <label for="foodPrice">Taom narxi</label>
 
                 <input id="foodPrice"
                        type="number"
                        min="1"
-                       placeholder="Masalan: 45000">
+                       placeholder="Masalan: 45000"
+                       required>
 
-                <label for="foodCategory">Kategoriya</label>
+                <label for="foodCategory">Taom kategoriyasi</label>
 
-                <input id="foodCategory"
-                       type="text"
-                       placeholder="Masalan: Kaboblar">
+                <select id="foodCategory" required>
+                    <option value="">Kategoriyani tanlang</option>
+                    <option value="Kaboblar">🔥 Kaboblar</option>
+                    <option value="Milliy taomlar">🍲 Milliy taomlar</option>
+                    <option value="Ichimliklar">🥤 Ichimliklar</option>
+                    <option value="Nonlar">🫓 Nonlar</option>
+                </select>
 
                 <label for="foodImage">Taom rasmi</label>
 
                 <input id="foodImage"
                        type="file"
-                       accept="image/png,image/jpeg,image/webp">
+                       accept="image/png,image/jpeg,image/webp"
+                       required>
 
                 <div id="imagePreview"></div>
 
@@ -625,4 +639,5 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 
 </body>
-</html>s
+</html>
+```
